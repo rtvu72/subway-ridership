@@ -186,6 +186,8 @@ a { color: inherit; }
 /* station finder */
 .finder { display: grid; grid-template-columns: 340px 1fr; gap: 40px; align-items: start; }
 .finder > :first-child { position: sticky; top: 24px; }
+/* 키가 작은 화면에서는 패널이 화면보다 길어져 아래가 잘리니, 화면 높이 안에서 안쪽만 스크롤한다(눌린 버튼의 고리가 잘리지 않게 여백을 둔다) */
+.finder > :first-child { max-height: calc(100vh - 48px); overflow-y: auto; padding: 6px; margin: -6px; overscroll-behavior: contain; }
 
 .region-switch { display: inline-flex; margin-bottom: 18px; padding: 3px; border-radius: 22px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule); }
 .region-btn {
@@ -543,7 +545,7 @@ button.nb:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; 
 @media (max-width: 900px) {
   .block-head { grid-template-columns: 1fr; gap: 10px; }
   .finder { grid-template-columns: 1fr; gap: 28px; }
-  .finder > :first-child { position: static; }
+  .finder > :first-child { position: static; max-height: none; overflow: visible; }
 }
 
 @media (max-width: 680px) {
