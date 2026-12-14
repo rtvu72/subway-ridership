@@ -615,3 +615,46 @@ button.tr::after, .line-btn::after { left: -2px; right: -2px; height: 45px; }
 }
 .skip-link:focus { top: 8px; }
 main:focus { outline: none; }
+
+/* ===== 화면 다듬기: 역명판에 노선 색 띠와 옅은 틴트, 휴대폰에서는 노선·검색 후보를 한 줄로 =====
+   역 이름 글자는 늘 진한 색(어두운 화면에서는 밝은 색)이라 노선마다 대비를 따로 맞출 필요가 없다 */
+:root { --wall: #f4f5f4; --ink: #171c1f; --rule: #d6dbdd; --sign-shadow: none; }
+:root[data-theme="dark"] { --wall: #111517; --paper: #1a2023; --rule: #2c373b; }
+.sign {
+  background: color-mix(in srgb, var(--line-bg, var(--line)) 9%, var(--paper));
+  box-shadow: inset 0 8px 0 var(--line-bg, var(--line));
+  padding-top: 26px;
+  border-radius: 0;
+}
+:root[data-theme="dark"] .sign { background: color-mix(in srgb, var(--line-bg, var(--line)) 10%, var(--paper)); }
+.sign-name { font-weight: 800; letter-spacing: 0; }
+.sign-band { min-height: 60px; }
+
+@media (max-width: 680px) {
+  body { line-height: 1.7; }
+  .wrap { padding-left: 20px; padding-right: 20px; }
+  .block { padding-top: 44px; }
+  .results button { min-height: 48px; }
+  .finder > *, .finder-controls, .finder-controls > * { min-width: 0; }
+  .finder > :first-child { padding: 0; margin: 0; }
+
+  /* 노선 버튼과 검색 후보는 옆으로 밀어 보는 한 줄로 두어, 역명판이 첫 화면에 가깝게 올라오게 한다 */
+  .lines { gap: 10px; }
+  .line-group { gap: 4px; margin: 0 -20px; }
+  .line-group-label { padding: 0 20px; }
+  .line-group .line-row {
+    flex-wrap: nowrap; gap: 8px; overflow-x: auto; padding: 6px 20px 8px;
+    scroll-snap-type: x proximity; scroll-padding-left: 20px; scroll-padding-right: 20px; scrollbar-width: none;
+  }
+  .line-group .line-row::-webkit-scrollbar { display: none; }
+  .line-btn { flex: none; scroll-snap-align: start; }
+  #st-results { flex-wrap: nowrap; overflow-x: auto; margin: 0 -20px; padding: 4px 20px 8px; scroll-padding-left: 20px; scrollbar-width: none; }
+  #st-results::-webkit-scrollbar { display: none; }
+  #st-results li { flex: none; }
+  #st-results .more { display: none; }
+
+  /* 역 화면의 역명판은 화면 끝까지 채운다(홈의 1위 카드는 본문 폭을 지킨다) */
+  #sign { margin: 0 -20px; padding: 26px 20px 0; }
+  #sign .sign-band { margin: 0 -20px; padding-left: 20px; padding-right: 20px; }
+  .sign-name { font-size: min(clamp(44px, 14vw, 64px), 100cqi / (var(--len, 4) * 1.06)); }
+}
