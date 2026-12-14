@@ -55,7 +55,10 @@ html.theme-fade *, html.theme-fade *::before {
   transition: background-color .2s, color .2s, border-color .2s, fill .2s, stroke .2s, box-shadow .2s !important;
 }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* 눌렀을 때 파란 네모가 번쩍이거나 버튼 글자가 파랗게 선택되는 것을 막는다(키보드 초점 표시는 그대로) */
+button, a, summary, [role="button"], .chart svg { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+input { -webkit-user-select: text; user-select: text; }
 
 html { scroll-behavior: smooth; }
 
