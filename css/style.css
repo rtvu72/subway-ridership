@@ -894,3 +894,6 @@ body::before {
   border-radius: 16px;
 }
 .month-table summary:focus-visible { outline-offset: -3px; border-radius: 16px; }
+
+/* 펼침 화살표를 판 오른쪽 끝에 붙인다 */
+.month-table summary { justify-content: space-between; }
