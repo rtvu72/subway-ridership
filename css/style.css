@@ -904,3 +904,29 @@ body::before {
 /* 홈(휴대폰): 검색 영역 아래 여백(28px)에 토글 위 여백(36px)이 또 더해져 64px 비던 것을 28px로 */
 .results:empty { margin-top: 0; }
 @media (max-width: 680px) { .block-head + .home-switch { margin-top: 0; } }
+
+/* ===== 데스크톱 넓은 화면: 가운데에도 빛을 둔다 ===== */
+/* 휴대폰용 빛은 가장자리에 작게 있어서, 내용이 가운데 모이는 넓은 화면에선 판 뒤가 평평한 회색으로 보인다.
+   화면 크기(vmin)에 따라 커지는 빛을 가운데 쪽에 더한다. 진하기는 휴대폰용과 같거나 낮게 두어 글자 대비를 지킨다. */
+@media (min-width: 900px) {
+  body::before {
+    background:
+      radial-gradient(circle at 6% 10%, rgba(0, 168, 77, .22) 0 110px, transparent 300px),
+      radial-gradient(circle at 96% 28%, rgba(0, 120, 220, .20) 0 120px, transparent 320px),
+      radial-gradient(circle at 12% 66%, rgba(239, 124, 28, .20) 0 110px, transparent 300px),
+      radial-gradient(circle at 90% 90%, rgba(153, 108, 172, .22) 0 110px, transparent 300px),
+      radial-gradient(circle at 34% 30%, rgba(0, 168, 77, .16) 0 12vmin, transparent 34vmin),
+      radial-gradient(circle at 70% 52%, rgba(0, 120, 220, .15) 0 12vmin, transparent 34vmin),
+      radial-gradient(circle at 40% 86%, rgba(239, 124, 28, .15) 0 10vmin, transparent 30vmin);
+  }
+  :root[data-theme="dark"] body::before {
+    background:
+      radial-gradient(circle at 8% 12%, rgba(0, 168, 77, .14) 0 140px, transparent 360px),
+      radial-gradient(circle at 92% 30%, rgba(0, 120, 220, .14) 0 160px, transparent 380px),
+      radial-gradient(circle at 20% 88%, rgba(239, 124, 28, .14) 0 150px, transparent 360px),
+      radial-gradient(circle at 86% 92%, rgba(153, 108, 172, .14) 0 130px, transparent 340px),
+      radial-gradient(circle at 34% 30%, rgba(0, 168, 77, .12) 0 12vmin, transparent 36vmin),
+      radial-gradient(circle at 70% 52%, rgba(0, 120, 220, .12) 0 12vmin, transparent 36vmin),
+      radial-gradient(circle at 40% 86%, rgba(239, 124, 28, .11) 0 10vmin, transparent 32vmin);
+  }
+}
