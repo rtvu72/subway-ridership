@@ -1218,6 +1218,44 @@
   });
   showHomeRegion('capital');
 
+  // 수도권·부산, 평일·휴일 같은 토글: 선택 표시가 물방울처럼 움직인다.
+  // 가는 쪽 끝이 먼저 튀어 나가 늘어나고, 반대쪽 끝이 늦게 따라와 모이면서 살짝 출렁인다.
+  const dropSpring = (t) => 1 - Math.exp(-9 * t) * Math.cos(9 * t);
+  const dropSlow = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  document.querySelectorAll('.region-switch').forEach((sw) => {
+    const thumb = el('i', 'thumb');
+    thumb.setAttribute('aria-hidden', 'true');
+    sw.prepend(thumb);
+    const place = () => {
+      const on = sw.querySelector('[aria-pressed="true"]');
+      if (!on || !on.offsetWidth) return;
+      const L1 = on.offsetLeft, W1 = on.offsetWidth, H = on.offsetHeight;
+      // 움직이는 도중에 다시 누르면 지금 보이는 자리에서 새로 출발한다(끝 자리로 튀지 않게)
+      const prev = thumb._g && { L: thumb.offsetLeft, W: thumb.offsetWidth };
+      thumb.getAnimations().forEach((an) => an.cancel());
+      thumb.style.left = L1 + 'px';
+      thumb.style.width = W1 + 'px';
+      thumb.style.height = H + 'px';
+      if (prev && thumb._on !== on && !REDUCE && thumb.animate) {
+        const L0 = prev.L, R0 = prev.L + prev.W, R1 = L1 + W1, right = L1 > L0;
+        const N = 36, kf = [];
+        for (let k = 0; k <= N; k++) {
+          const t = k / N, lead = dropSpring(t), slow = dropSlow(t);
+          const L = L0 + (L1 - L0) * (right ? slow : lead);
+          const R = R0 + (R1 - R0) * (right ? lead : slow);
+          kf.push({ left: L + 'px', width: Math.max(8, R - L) + 'px', transform: 'scaleY(' + (1 - 0.14 * Math.sin(Math.PI * Math.min(1, t * 1.15)) + 0.04 * Math.sin(Math.PI * 3 * t) * (1 - t)).toFixed(3) + ')', offset: t });
+        }
+        thumb.animate(kf, { duration: 440, easing: 'linear' });
+      }
+      thumb._g = { L: L1, W: W1 };
+      thumb._on = on;
+      sw.classList.add('slide');
+    };
+    new MutationObserver(place).observe(sw, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
+    new ResizeObserver(place).observe(sw);
+    place();
+  });
+
   // 메인 화면 검색: 두 지역을 함께 찾는다
   const hq = $('#home-q');
   const homeMatches = () => searchListed(hq.value);
