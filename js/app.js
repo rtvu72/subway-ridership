@@ -1371,4 +1371,8 @@
     const known = s.months.map((v, i) => ({ m: i + 1, v })).filter((p) => p.v != null);
     return [known.reduce((a, b) => (b.v > a.v ? b : a)), known.reduce((a, b) => (b.v < a.v ? b : a))];
   }
+  // 설치한 앱이 인터넷 없이도 열리도록 서비스 워커를 등록한다(https 또는 localhost에서만 동작)
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  }
 })();
