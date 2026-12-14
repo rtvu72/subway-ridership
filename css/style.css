@@ -780,3 +780,22 @@ body::before {
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root { --g-fill: var(--paper); --g-fill-hover: var(--paper); }
 }
+
+/* ===== 메인 화면: 순위 목록과 노선별 합계를 유리판에 담는다 ===== */
+:root { --panel: rgba(255, 255, 255, .46); --panel-row: rgba(23, 28, 31, .10); }
+:root[data-theme="dark"] { --panel: rgba(24, 30, 33, .46); --panel-row: rgba(255, 255, 255, .12); }
+.home-rank, .rails {
+  border-top: 0; border-radius: 16px; overflow: hidden;
+  background: var(--panel);
+  -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
+  box-shadow: inset 0 0 0 1px var(--g-edge), inset 0 1px 0 var(--g-edge), var(--g-shade);
+}
+.home-rank button, .rails button { padding: 4px 14px; border-bottom-color: var(--panel-row); }
+.home-rank li:last-child button, .rails li:last-child button { border-bottom: 0; }
+.home-rank button:hover, .rails button:hover { background: var(--g-fill-hover); }
+.home-rank button:focus-visible, .rails button:focus-visible { outline-offset: -3px; }
+/* 위 안내 문장 옆 검색 후보와 월별 표도 같은 유리 */
+.top { background: var(--g-fill); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); border-bottom-color: var(--panel-row); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --panel: var(--paper); }
+}
