@@ -22,6 +22,7 @@
 | `tr.py` | 같은 이름 역의 갈아타기(transfers.js) 계산 | `std.csv data.js 출력.json` |
 | `rail.py` | 갈아타기에 KTX·ITX 표시를 덧붙임 | `data.js shared.js transfers.js` |
 | `miss.py` | std.csv에 있는데 data.js에 없는 역 찾기 | `std.csv data.js en.py` |
+| `make_images.py` | 탭 아이콘과 공유 미리보기 그림(`img/`)을 다시 만들기. 윈도우의 Noto Sans KR 글꼴과 pillow가 필요 | `프로젝트폴더` |
 
 ## 자료
 
