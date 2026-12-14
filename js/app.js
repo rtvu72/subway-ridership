@@ -1286,6 +1286,13 @@
     else if (was !== 'station') { arrive($('#st-title')); toSign(); }
   }
   route(true);
+  // 본문으로 건너뛰기: 주소의 # 부분이 화면 이동에 쓰이니, 주소는 건드리지 않고 초점만 옮긴다
+  const skip = document.querySelector('.skip-link');
+  if (skip) skip.addEventListener('click', (e) => {
+    e.preventDefault();
+    const t = [...document.querySelectorAll('main h1[tabindex]')].find((x) => x.offsetParent) || document.querySelector('main');
+    t.focus();
+  });
   window.addEventListener('hashchange', () => route(false));
 
   let lastW = window.innerWidth, rt = null;
