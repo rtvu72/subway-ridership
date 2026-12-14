@@ -674,3 +674,12 @@ main:focus { outline: none; }
   #sign .sign-band { margin: 0 -20px; padding-left: 20px; padding-right: 20px; }
   .sign-name { font-size: min(clamp(44px, 14vw, 64px), 100cqi / (var(--len, 4) * 1.06)); }
 }
+
+/* ===== 누름 반응: 누르는 순간 살짝 눌리고 어두워졌다가 돌아온다 ===== */
+@keyframes tapBtn { 0% { scale: .93; filter: brightness(.82); } 100% { scale: 1; filter: none; } }
+@keyframes tapRow { 0% { background-color: color-mix(in srgb, var(--ink) 16%, transparent); } 100% { background-color: transparent; } }
+@keyframes tapCard { 0% { scale: .985; filter: brightness(.9); } 100% { scale: 1; filter: none; } }
+button.tap, summary.tap, .tr.tap { animation: tapBtn .32s cubic-bezier(.2, .7, .3, 1); }
+.top-list button.tap, .home-rank button.tap, .rails button.tap, .month-table summary.tap { animation: tapRow .4s ease-out; }
+.home-sign.tap { animation: tapCard .32s cubic-bezier(.2, .7, .3, 1); }
+button.nb.tap { animation: tapRow .4s ease-out; }
