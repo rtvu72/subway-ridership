@@ -803,21 +803,21 @@
       return tr;
     }));
     const head = $('#month-table thead tr');
-    head.replaceChildren(...['달', s.label].concat(p ? [p.label] : []).map((x) => { const th = el('th', '', x); th.scope = 'col'; return th; }));
+    head.replaceChildren(...['달', pairTag(s, p)].concat(p ? [pairTag(p, s)] : []).map((x) => { const th = el('th', '', x); th.scope = 'col'; return th; }));
     if (!p) head.children[1].textContent = '승하차 인원';
-    $('#month-table caption').textContent = (p ? s.label + '과 ' + p.label + '의 ' : s.label + ' ') + '월별 승하차 인원';
+    $('#month-table caption').textContent = (p ? pairTag(s, p) + '과 ' + pairTag(p, s) + '의 ' : s.label + ' ') + '월별 승하차 인원';
   }
 
   function drawMonths(s, hi, lo, anim) {
     const p = pairOf(s);
     fillMonthTable(s, p);
-    monthLines($('#month-chart'), [{ key: s.code, label: s.label, months: s.months }].concat(p ? [{ key: p.code, label: p.label, months: p.months }] : []), s.code, {
+    monthLines($('#month-chart'), [{ key: s.code, label: pairTag(s, p), months: s.months }].concat(p ? [{ key: p.code, label: pairTag(p, s), months: p.months }] : []), s.code, {
       anim,
       height: 240,
       pair: p ? p.code : null,
       // 두 선을 견줄 때는 숫자 이름표를 빼서 선이 어수선해지지 않게 한다
       marks: p ? [] : [hi, lo].filter((d, i, a) => a.indexOf(d) === i),
-      aria: p ? s.label + '과 ' + p.label + '의 월별 승하차 인원을 견주는 선 그래프. ' + s.label + '은 실선, ' + p.label + '은 점선.'
+      aria: p ? pairTag(s, p) + '과 ' + pairTag(p, s) + '의 월별 승하차 인원을 견주는 선 그래프. ' + pairTag(s, p) + '은 실선, ' + pairTag(p, s) + '은 점선.'
         : s.label + ' 월별 승하차 인원 선 그래프. 가장 많은 달은 ' + hi.m + '월, 가장 적은 달은 ' + lo.m + '월.'
     });
   }
@@ -910,6 +910,8 @@
     const p = stState.cmp && byCode.get(stState.cmp);
     return p && p !== s ? p : null;
   }
+  // 이름이 같은 두 역(2호선 강남, 신분당선 강남)을 견줄 때는 호선을 앞에 붙여야 어느 쪽인지 알 수 있다
+  const pairTag = (x, y) => (y && x.label === y.label ? lineLocal(x.line) + ' ' + x.label : x.label);
   const cmpOpen = $('#compare-open'), cmpOff = $('#compare-off'), cmpNow = $('#compare-now'),
     cmpPick = $('#compare-pick'), cmpQ = $('#compare-q'), cmpRes = $('#compare-results');
   function closeComparePick() {
@@ -938,17 +940,18 @@
     const [h1] = hiLo(s), [h2] = hiLo(p);
     const cross = s.region !== p.region;
     const nm = (x) => withYeok(x.label) + '(' + (cross ? REGION_NAME[x.region] + ' ' : '') + lineLocal(x.line) + ')';
+    const dn = (x) => withYeok(pairTag(x, x === s ? p : s));
     const big = s.sum >= p.sum ? s : p, small = big === s ? p : s;
     const ratio = big.sum / small.sum;
     let t = '한 해 승하차 인원은 ' + nm(s) + ' ' + ko(s.sum) + ' 명, ' + nm(p) + ' ' + ko(p.sum) + ' 명입니다. ';
     t += ratio < 1.05 ? '두 역의 인원은 거의 같습니다. '
-      : withYeok(big.label) + josa(withYeok(big.label), '이', '가') + ' 약 ' + ratio.toFixed(1) + '배 많습니다. ';
+      : dn(big) + josa(dn(big), '이', '가') + ' 약 ' + ratio.toFixed(1) + '배 많습니다. ';
     t += h1.m === h2.m ? '두 역 모두 ' + h1.m + '월이 가장 붐볐습니다.'
-      : '가장 붐빈 달은 ' + withYeok(s.label) + josa(withYeok(s.label), '이', '가') + ' ' + h1.m + '월, ' + withYeok(p.label) + josa(withYeok(p.label), '이', '가') + ' ' + h2.m + '월입니다.';
+      : '가장 붐빈 달은 ' + dn(s) + josa(dn(s), '이', '가') + ' ' + h1.m + '월, ' + dn(p) + josa(dn(p), '이', '가') + ' ' + h2.m + '월입니다.';
     if (cross) t += ' 부산은 1회용 승차권으로 탄 사람도 센 값이라 수도권 숫자와 세는 방법이 조금 다릅니다.';
     // 좁은 화면에서는 그래프 끝에 이름이 안 붙어서, 어느 선이 어느 역인지 범례로 알려 준다
     const key = el('ul', 'compare-key');
-    [[s, ''], [p, 'pair']].forEach(([x, c]) => { const li = el('li', c); li.append(el('span', 'sw'), document.createTextNode(withYeok(x.label) + ' ' + (c ? '점선' : '실선'))); key.append(li); });
+    [[s, ''], [p, 'pair']].forEach(([x, c]) => { const li = el('li', c); li.append(el('span', 'sw'), document.createTextNode(dn(x) + ' ' + (c ? '점선' : '실선'))); key.append(li); });
     cmpNow.append(key, el('p', '', t));
   }
   function renderCompareResults() {
