@@ -1,0 +1,28 @@
+# 자료 만드는 도구
+
+사이트의 `js/` 안 자료 파일(data.js, names.js, neighbors.js, transfers.js, shared.js)을 만들 때 쓴 파이썬 스크립트입니다.
+모두 경로를 인자로 받으니 어느 폴더에서든 `python -I 스크립트.py 인자…`로 실행합니다.
+
+## 주의
+
+- `add.py`, `busan.py`는 `js/` 파일 **끝에 자료를 덧붙입니다.** 같은 자료로 두 번 돌리면 중복되니, 돌리기 전에 `js/`를 복사해 두세요.
+- 원자료(내려받은 csv·xlsx)는 용량이 커서 이 폴더에 두지 않았습니다. 출처는 `js/data.js` 맨 위 주석에 적혀 있습니다.
+- 원자료는 믿을 수 없는 파일일 수 있으니 새 빈 폴더에 받고, 읽을 때는 `python -I`를 쓰세요.
+
+## 스크립트
+
+| 파일 | 하는 일 | 인자 |
+|---|---|---|
+| `xl.py` | xlsx의 모든 시트를 csv로 풀기(한국철도공사 파일) | `원본.xlsx 출력폴더` |
+| `xlsx2csv.py` | xlsx 한 시트를 csv로 풀기(역 표준 자료) | `원본.xlsx 출력.csv` |
+| `add.py` | 서울시 파일에 없는 수도권 역(서해선, 인천 7호선, 구리 8호선)을 data.js·names.js에 덧붙임 | `인천.csv 코레일.csv 구리폴더 std.csv data.js names.js` |
+| `busan.py` | 부산 1~4호선(부산교통공사 시간대별)과 동해선(코레일)을 data.js·names.js·neighbors.js·transfers.js·shared.js에 덧붙임 | `시간대별.csv 코레일.csv std.csv 프로젝트폴더` |
+| `en.py` | 역 영어 이름표(names.js) 만들기 | `std.csv data.js 출력.js` |
+| `nb.py` | 앞·뒤 역(neighbors.js) 계산 | `std.csv data.js neighbors.js 출력.json` |
+| `tr.py` | 같은 이름 역의 갈아타기(transfers.js) 계산 | `std.csv data.js 출력.json` |
+| `rail.py` | 갈아타기에 KTX·ITX 표시를 덧붙임 | `data.js shared.js transfers.js` |
+| `miss.py` | std.csv에 있는데 data.js에 없는 역 찾기 | `std.csv data.js en.py` |
+
+## 자료
+
+- `std.csv`: 철도 데이터 포털(KRIC)에서 받은 도시철도 역사 표준 자료(xlsx)를 `xlsx2csv.py`로 푼 것. 역번호·노선·영어 이름·좌표가 들어 있고, 영어 이름과 앞·뒤 역 계산에 씁니다. 받은 자료 이름은 철도 데이터 포털 ‘전체_도시철도역사정보’(2026년 6월 30일 파일)입니다.
