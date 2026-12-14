@@ -543,7 +543,17 @@ button.nb:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; 
 .foot-inner { padding-top: 48px; padding-bottom: 56px; }
 .foot h2 { margin: 0 0 16px; font-size: 18px; color: #fff; }
 .foot ul { margin: 0; padding-left: 1.1em; max-width: 52em; font-size: 15px; }
-.foot li + li { margin-top: 8px; }
+/* 출처는 항목 제목만 보이게 접어 두고, 누르면 펼친다 */
+.foot ul { list-style: none; padding-left: 0; }
+.foot li + li { margin-top: 0; }
+.foot li { border-top: 1px solid color-mix(in srgb, var(--foot-fg) 22%, transparent); }
+.foot li:last-child { border-bottom: 1px solid color-mix(in srgb, var(--foot-fg) 22%, transparent); }
+.foot summary { position: relative; display: flex; align-items: center; min-height: 48px; padding: 8px 32px 8px 0; cursor: pointer; list-style: none; font-weight: 500; color: #fff; }
+.foot summary::-webkit-details-marker { display: none; }
+.foot summary::after { content: ''; position: absolute; right: 6px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .2s; }
+.foot details[open] > summary::after { transform: rotate(225deg); margin-top: -2px; }
+.foot summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.foot details > p { margin: 0 0 16px; }
 .foot-meta { margin: 24px 0 0; font-size: 14px; color: var(--foot-meta); }
 
 /* responsive */
