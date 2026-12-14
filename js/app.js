@@ -201,8 +201,14 @@
   stations.forEach((s) => { const k = s.region + '|' + baseName(s.label); if (!byName.has(k)) byName.set(k, s.code); });
 
   // 주소 끝의 #역코드(예: #0216)로 들어오면 그 역부터 보여 준다. 역을 바꾸면 주소도 따라 바뀌어 공유·북마크할 수 있다.
-  const codeFromHash = () => { const c = decodeURIComponent(location.hash.slice(1)); return byCode.has(c) ? c : null; };
-  const stState = { line: null, q: '', code: codeFromHash() || stations[0].code };
+  // 주소는 #역코드, 두 역을 견줄 때는 #역코드+견줄역코드. 링크를 받은 사람도 같은 화면을 본다.
+  const hashParts = () => decodeURIComponent(location.hash.slice(1)).split('+');
+  const codeFromHash = () => { const c = hashParts()[0]; return byCode.has(c) ? c : null; };
+  const cmpFromHash = () => { const c = hashParts()[1]; return c && byCode.has(c) && c !== codeFromHash() ? c : null; };
+  const stState = { line: null, q: '', code: codeFromHash() || stations[0].code, cmp: cmpFromHash() };
+  const hashFor = (s) => s.code + (stState.cmp && stState.cmp !== s.code ? '+' + stState.cmp : '');
+  // 뒤로 가기가 역마다 쌓이지 않게 기록은 바꾸기만 한다
+  const syncHash = (s) => { const h = hashFor(s); if (location.hash.slice(1) !== h) history.replaceState(null, '', '#' + h); };
   stState.region = byCode.get(stState.code).region;
   const cur = () => byCode.get(stState.code);
   const withYeok = (n) => (n.endsWith('역') ? n : n + '역');
@@ -446,8 +452,8 @@
     shownCode = s.code;
     stState.region = s.region;
     syncRegion();
-    // 뒤로 가기가 역마다 쌓이지 않게 기록은 바꾸기만 한다
-    if (user && changed && location.hash.slice(1) !== s.code) history.replaceState(null, '', '#' + s.code);
+    if (stState.cmp === s.code) stState.cmp = null;
+    if (user && changed) syncHash(s);
     const sec = $('#stations');
     sec.style.setProperty('--line', LINE_COLOR[s.line]);
     sec.style.setProperty('--line-bg', LINE_SURFACE[s.line]);
@@ -557,7 +563,6 @@
     if (noData.length) nt((note.childNodes.length ? ' ' : '') + '역명판에 테두리만 있는 갈아타기 노선(' + noData.join('·') + ')은 이 사이트에 승하차 자료가 없어 누를 수 없습니다.');
     note.hidden = !note.childNodes.length;
 
-    if (stState.cmp === s.code) stState.cmp = null;
     renderCompare(s);
     drawMonths(s, hi, lo, user && changed ? 'all' : null);
     renderTop(s, same, user && changed ? (lineChanged ? 'all' : 'hl') : null);
@@ -910,6 +915,7 @@
   function setCompare(code) {
     stState.cmp = code;
     const s = cur();
+    syncHash(s);
     renderCompare(s);
     drawMonths(s, ...hiLo(s));
   }
@@ -1170,6 +1176,7 @@
       return;
     }
     if (c !== stState.code) { stState.line = null; stState.code = c; }
+    stState.cmp = cmpFromHash();
     renderStations(!first);
     if (first) toSign();
     else if (was !== 'station') { arrive($('#st-title')); toSign(); }
