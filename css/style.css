@@ -874,3 +874,16 @@ body::before {
 .line-btn, .line-btn:not(.all), .line-btn.all, .results button, .compare-open, .compare-off, .theme-btn, .st-note, .top {
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
+
+/* ===== 리뷰 마무리 ===== */
+/* 검색칸 모서리를 유리판과 같은 결로 */
+.search input { border-radius: 12px; }
+/* 어두운 화면: 판과 배경의 경계가 약해서 테두리를 조금 밝게 */
+:root[data-theme="dark"] { --g-edge: rgba(255, 255, 255, .28); }
+/* 휴대폰의 가로 줄: 오른쪽에 더 있으면 끝을 살짝 흐리게 해 밀어 볼 수 있음을 알린다 */
+@media (max-width: 680px) {
+  .line-group .line-row[data-more="1"], #st-results[data-more="1"] {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+  }
+}

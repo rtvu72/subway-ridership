@@ -1256,6 +1256,15 @@
     place();
   });
 
+  // 가로로 미는 줄(노선 버튼, 검색 후보): 오른쪽에 더 있는지 표시해 CSS가 끝을 흐리게 한다
+  document.querySelectorAll('.line-row, #st-results').forEach((row) => {
+    const f = () => { row.dataset.more = row.scrollWidth - row.clientWidth - row.scrollLeft > 4 ? '1' : '0'; };
+    row.addEventListener('scroll', f, { passive: true });
+    new ResizeObserver(f).observe(row);
+    new MutationObserver(f).observe(row, { childList: true });
+    f();
+  });
+
   // 메인 화면 검색: 두 지역을 함께 찾는다
   const hq = $('#home-q');
   const homeMatches = () => searchListed(hq.value);
