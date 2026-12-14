@@ -150,19 +150,19 @@
   function play(box, mode) {
     const all = mode === 'all';
     const paths = [...box.querySelectorAll(all ? '.series' : '.series.on')];
-    const stagger = all ? Math.min(60, 500 / Math.max(1, paths.length)) : 0;
+    const stagger = all ? Math.min(30, 300 / Math.max(1, paths.length)) : 0;
     paths.forEach((p, i) => {
       const L = p.getTotalLength();
       p.style.strokeDasharray = L;
       p.style.strokeDashoffset = '';
       const a = p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }],
-        { duration: all ? 900 : 650, delay: i * stagger, easing: EASE, fill: 'backwards' });
+        { duration: all ? 550 : 420, delay: i * stagger, easing: EASE, fill: 'backwards' });
       a.onfinish = () => { p.style.strokeDasharray = ''; };
     });
-    const after = all ? paths.length * stagger + 650 : 450;
+    const after = all ? paths.length * stagger + 420 : 300;
     box.querySelectorAll(all ? '.fx' : '.fx.on').forEach((n, i) => {
       n.style.opacity = '';
-      n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: after + i * 25, easing: 'ease-out', fill: 'backwards' });
+      n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: after + i * 15, easing: 'ease-out', fill: 'backwards' });
     });
   }
 
@@ -497,17 +497,15 @@
     if (user && changed && !REDUCE && dir) {
       // 앞뒤 역으로 옮길 때는 역명판이 열차 진행 방향으로 흘러간다
       const from = (px) => ({ opacity: 0, transform: 'translateX(' + px * dir + 'px)' });
-      $('#sign-name').animate([from(56), { opacity: 1, transform: 'none' }], { duration: 420, easing: EASE });
-      $('#sign-en').animate([from(40), { opacity: 1, transform: 'none' }], { duration: 420, delay: 60, easing: EASE, fill: 'backwards' });
-      ['#sign-prev', '#sign-next'].forEach((q, i) => $(q).animate([from(28), { opacity: 1, transform: 'none' }], { duration: 360, delay: 120 + i * 40, easing: EASE, fill: 'backwards' }));
+      $('#sign-name').animate([from(28), { opacity: 1, transform: 'none' }], { duration: 240, easing: EASE });
+      $('#sign-en').animate([from(20), { opacity: 1, transform: 'none' }], { duration: 240, delay: 30, easing: EASE, fill: 'backwards' });
+      ['#sign-prev', '#sign-next'].forEach((q, i) => $(q).animate([from(14), { opacity: 1, transform: 'none' }], { duration: 200, delay: 60 + i * 30, easing: EASE, fill: 'backwards' }));
       const band = $('.sign-band');
-      band.dataset.sweep = dir > 0 ? 'next' : 'prev';
-      replay(band, 'sweep');
-      if (lineChanged) band.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 520, easing: EASE });
+      if (lineChanged) band.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 300, easing: EASE });
     } else if (user && changed && !REDUCE) {
-      $('#sign-name').animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: EASE });
-      $('#sign-en').animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 70, easing: EASE, fill: 'backwards' });
-      if (lineChanged) $('.sign-band').animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 520, easing: EASE });
+      $('#sign-name').animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: EASE });
+      $('#sign-en').animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: 40, easing: EASE, fill: 'backwards' });
+      if (lineChanged) $('.sign-band').animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 300, easing: EASE });
     }
 
     const same = stations.filter((t) => t.line === s.line);
