@@ -1,0 +1,1196 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE HTML>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+ 
+
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+<meta name="autocomplete" content="off" />
+<title>철도통계 &gt; 철도운영현황 &gt; 도시철도여객수송 &gt; 역별 승강차실적(월) - 철도산업정보센터</title>
+<link rel="stylesheet" type="text/css" href="/css/font.css">
+<link rel="shortcut icon" href="/images/kric.ico" />
+<link rel="apple-touch-icon" href="/images/favicon.png" />
+<script type="text/javascript" src="/ext/script/JControl.js"></script>
+<script type="text/javascript" src="/ext/script/JDom.js"></script>
+<script type="text/javascript" src="/ext/script/JForm.js"></script>
+<script type="text/javascript" src="/ext/script/JPopup.js"></script>
+<script type="text/javascript" src="/ext/script/JPrototype.js"></script>
+<script type="text/javascript" src="/ext/script/JUtil.js"></script>
+<script type="text/javascript" src="/ext/script/JValidation.js"></script>
+<script type="text/javascript" src="/ext/script/JUpload.js"></script>
+<script type="text/javascript" src="/resource/script/index.js"></script>       
+<script type="text/javascript" src="/resource/script/style_rollover.js"></script>
+<script type="text/javascript" src="/resource/script/kricPortalUtil.js"></script>
+<script type="text/javascript" src="/resource/script/AC_RunActiveContent.js"></script>
+<script type="text/javascript" src="/resource/swfupload/swfhandler.js"></script>        
+
+<script src="/skins/skin_new/swf/swfobject_modified.js" type="text/javascript"></script>
+
+<script type="text/javascript" src="/js/common.js"></script>
+<link href="/css/statistics.css" rel="stylesheet" type="text/css" />
+<link href="/css/naviSwf.css" rel="stylesheet" type="text/css" />
+
+<link rel="stylesheet" type="text/css" href="/css/base.css">
+<link rel="stylesheet" type="text/css" href="/css/st_layout.css">
+<link rel="stylesheet" type="text/css" href="/css/rss.css">
+<script type="text/javascript" src="/js/jquery-1.9.1.min.js"></script>
+
+<script type="text/javascript">
+    jQuery.noConflict();
+    var w$ = jQuery;
+</script>
+
+<script type="text/javascript" src="/js/mmenu_tong.js"></script>
+<script type="text/javascript" src="/js/r5_mnav.js"></script>
+
+<!--[if lt IE 9]>
+  <script src="/js/html5.js"></script>
+  <script src="/js/respond.js"></script>
+<![endif]-->
+
+<script type="text/javascript">
+<!--
+var isAjax = false;
+
+var old_menu = ''; 
+var old_cell = ''; 
+function menuclick(submenu, cellbar){ 
+    if (old_menu != submenu) { 
+        if (old_menu != '') { 
+            old_menu.style.display = 'none'; 
+        } 
+        submenu.style.display = 'block'; 
+        old_menu = submenu; 
+        old_cell = cellbar; 
+    } 
+
+}
+
+
+
+ 
+        function f_dwService(){
+            window.open("/servlet/mstrWeb/_custom/jsp/setlogin.jsp", "DW", "width=780,height=590,directories=no,status=no,toolbar=no,menubar=no,scrollbars=auto,resizable=yes");
+        }
+
+
+function goUrl(url){
+    var quicMenu = "";
+
+    if(url != null && url != ""){
+        quicMenu = url;
+    } else {
+        quicMenu = document.getElementById("quicMenu").value;
+    }
+    
+    document.location = getContextName() + "/" + quicMenu;//2012.12.26 https로 인해 => http로 가도록 변경
+}
+
+function goUrl2(url){
+    var quicMenu = "";
+
+    if(url != null && url != ""){
+        quicMenu = url;
+    } else {
+        quicMenu = document.getElementById("quicMenu").value;
+    }
+    
+    document.location = quicMenu;//2013.01.02 마이페이지 보내기
+    
+}
+
+function f_drmdown(){
+    window.open("/popup/popup_dataview.html", "drmdown", "width=520,height=210,directories=no,status=no,toolbar=no,menubar=no,scrollbars=auto,resizable=no");
+}
+
+
+    
+    
+    // KR 사용자 확인
+    function fn_krUserCheck( targetUrl, newOpenYn, target, size ){
+        
+        if( "Y" == "N" ){
+            alert("내부망에선 접속하실 수 없습니다.");
+        }
+        else{
+            if( "Y" == newOpenYn ){
+                window.open( targetUrl, target, size );
+            }else{
+                location.href = targetUrl;
+            }
+        }
+        return false;
+    }
+
+-->
+</script>  
+
+
+
+
+
+
+
+
+</head>
+
+<body>
+
+<div id="skipNav">
+    <a href="#ttl_area">본문 바로가기</a>
+    <a href="#gnb">메인메뉴 바로가기</a>
+</div>
+
+<div id="Wrap">
+  <div class="R5_scrn"></div>
+  <header>
+    <h1><a href="/jsp/industry/rss/operatingReportList.jsp"><img src="/images/common/logo_st.png" alt="국토교통부 KRiC 철도통계"></a></h1>
+    <div class="Topmenu">
+      
+        
+        
+            <a href="https://www.kric.go.kr/jsp/general/lgn/login.jsp?menuId=M050201">로그인</a>
+            <a href="javascript:void(0)" onclick="fn_krUserCheck('/jsp/general/join/member/generalMemberAgreement.jsp', 'Y', '_blank'); return false;" title="새 창으로 열림">
+                            회원가입
+            </a>
+        
+       
+      <a href="http://www.kric.go.kr/jsp/board/portal/sub07/qna/contactList.jsp">고객센터</a>
+	  <a href="/jsp/board/portal/sub07/siteMap.jsp">사이트맵</a>
+    </div>
+    <div class="toptxtbnn">
+    	<a href="/index.jsp">철도산업정보센터</a>
+		<a href="http://www.kric.go.kr/jsp/biz/main.jsp">철도Biz</a>
+		<a href="/jsp/industry/countryIndex.jsp">해외철도정보</a>
+		<a href="http://data.kric.go.kr/">레일포털</a>
+    </div>
+	<!--
+    <a href="javascript:f_dwService();" class="Go_Infographic" title="새 창으로 열림"><img src="/images/common/bnn_dw_r6.png" alt="데이터웨어하우스스시템-철도관련 업무데이터와 수치데이터를 통합가공하여 각종 통계분석정보를 서비스"></a>
+    -->
+	
+
+    <h2 class="Hidden">주요메뉴</h2>
+    <nav>
+      <div class="MenuPC" id="gnb">
+      <ul class="Menu" id="rss_mn">
+        <li class="ssmn"><a href="/jsp/industry/rss/operatingReportList.jsp" class="ssmn_a M_on tabon ">철도운영현황</a>
+            <ul id="submenu01">
+                <li><a href="/jsp/industry/rss/operatingReportList.jsp">인원현황</a></li>
+<!--                <li><a href="/jsp/industry/rss/balanceshtList.jsp?q_fdate2=2017&q_fdate3=2016&q_fdate4=2015&q_fdate5=2014&q_org_cd=A010010023&q_fdate=2018">재무현황</a></li>-->
+                <li><a href="/jsp/industry/rss/raildispassList.jsp">일반철도여객수송</a></li>
+                <li><a href="/jsp/industry/rss/raillinecargoList.jsp">일반철도화물수송</a></li>
+                <li><a href="/jsp/industry/rss/capitallinepassList.jsp">광역철도여객수송</a></li>
+                <li><a href="/jsp/industry/rss/cityorganpassList.jsp">도시철도여객수송</a></li>
+                <li><a href="/jsp/industry/rss/railPassAccidentList.jsp">철도사고통계</a></li>
+                <li><a href="/jsp/industry/rss/railConstructionPlanList.jsp">철도건설통계</a></li>
+                <!-- 2022년 12월 02일 센터장님(장동일 부장님) 요청으로 일반철도현황/도시철도시설현황 메뉴 숨김 처리  -->
+                <!--
+                <li><a href="/jsp/industry/rss/installlineList.jsp">일반철도시설현황</a></li>
+                <li><a href="/jsp/industry/rss/commonstationList.jsp">도시철도시설현황</a></li>
+                -->
+
+                <!-- 2022년 11월 22일 센터장님(장동일 부장님) 요청으로 전체사용자가 접속할 수 있도록 변경 -->
+                <!-- 2023.05.16. 교통안전공단 요청으로 메뉴 숨김 -->
+                <!-- 
+                <li><a href="/jsp/industry/rss/railqualtotList.jsp">철도자격현황</a></li>
+                <li><a href="/jsp/industry/rss/railAccidentList.jsp">철도사고현황</a></li>
+                -->
+            </ul>
+        </li>
+        <li class="ssmn">
+            <a class="ssmn_a" href="/jsp/industry/rai/satisticsLinkList.jsp">철도통계연보</a>
+            <ul id="submenu02">
+                <li><a href="/jsp/industry/rai/satisticsLinkList.jsp">철도통계연보</a></li>
+            </ul>
+        </li>
+		<!-- 2022.09.29 통계시각화 메뉴 숨김 -->
+        <!--
+		<li class="ssmn"><a href="/jsp/industry/ntp/railStatsList.jsp?q_name=1" class="ssmn_a">통계시각화</a>
+            <ul id="submenu04">
+            <li><a href="/jsp/industry/ntp/railStatsList.jsp?q_name=1">인포그래픽</a></li>
+            <li><a href="/jsp/infoGraphic/infoGrpIndex.jsp" target="_blank" title="새 창으로 열림">얼마나 많은 사람들이 기차를 탈까?</a></li>
+            </ul>
+        </li>-->
+        <li class="ssmn"><a href="/jsp/handbook/sta/statisticsTechList.jsp" class="ssmn_a">통계자료실</a>
+            <ul id="submenu05">
+                <li><a href="/jsp/handbook/sta/statisticsTechList.jsp">철도통계연보자료</a></li>
+                <li><a href="/jsp/handbook/sta/accidentTechList.jsp">철도사고통계현황</a></li>
+            </ul>
+        </li>
+      </ul>
+      </div>
+      
+    </nav>
+    <!-- ★★★      추가 및 수정 html S       ★★★ -->
+  </header>
+<div class="vm_tit"><strong>철도 통계 및 데이터</strong>를 손쉽게 확인하세요.</div>
+    <div id="sttwrap">
+        
+        <!-- local navigation start -->    
+        
+
+
+
+
+
+
+  
+<script type="text/javascript"><!--
+var old_menu = ''; 
+var old_cell = ''; 
+
+function menuclick(submenu, cellbar){
+ 
+    if (old_menu != submenu) { 
+        if (old_menu != '') { 
+            old_menu.style.display = 'none'; 
+        } 
+        submenu.style.display = 'block'; 
+        old_menu = submenu; 
+        old_cell = cellbar; 
+    } 
+
+} 
+
+function mclosetime(id){
+    document.getElementById(id).style.display = 'none';
+}
+
+//메뉴 보이기 처리
+var id_str = "sub";//li 아이디값
+function menuclick(id){
+    for(var i=1; i<11; i++){
+        if(id_str+i == id ){
+            document.getElementById(id).style.display = 'block';//마우스가 위치한 li만 block 
+        }else{
+         //2023.02.03 left menu 서브메뉴  error 수정 
+         //   if(!document.getElementById("sub"+i)) return;         
+         if(document.getElementById("sub"+i)){
+            document.getElementById("sub"+i).style.display = 'none';//나머지 li none 
+            }
+        }
+    }
+
+} 
+
+// left sub menu none처리
+function mclosetime(){
+    for(var i=1; i<11; i++){ 
+        //if(!document.getElementById("sub"+i)) return;  //2023.02.03 left menu 서브메뉴  error 수정 
+        if(document.getElementById("sub"+i)) {
+        document.getElementById("sub"+i).style.display = 'none';//전체 li none 
+        }  
+    }
+}
+
+// 자격현황, 사고현황 유관기관 종사자만 열람 처리(보이지 않게 해버리면 메뉴 css가 깨짐
+function userTypeCheck(){
+    alert("철도유관기관 종사자에게만 제공되는 서비스 입니다.");
+}
+
+-->
+</script> 
+<!-- local navigation start -->
+    <div id="flxleftmn">
+        <nav>
+            <h2>철도운영현황</h2>
+            <ul onmouseout="mclosetime();">
+            <li class="liLine"><a href="http://www.kric.go.kr/jsp/industry/rss/operatingReportList.jsp">인원현황</a></li>
+            <!--            
+            <li class="liLine" id="li_stln0102" onmouseover="menuclick('sub1');"><a href="http://www.kric.go.kr/jsp/industry/rss/balanceshtList.jsp?q_fdate2=2017&q_fdate3=2016&q_fdate4=2015&q_fdate5=2014&q_org_cd=A010010003&q_fdate=2020" onfocus="menuclick('sub1');">재무현황</a> 
+                <ul id="sub1" class="ul_sub lc01">
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/balanceshtList.jsp?q_fdate2=2017&q_fdate3=2016&q_fdate4=2015&q_fdate5=2014&q_org_cd=A010010003&q_fdate=2020">요약 대차대조표(연도)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/incomstaList.jsp?q_fdate2=2017&q_fdate3=2016&q_fdate4=2015&q_fdate5=2014&q_org_cd=A010010003&q_fdate=2020">요약 손익계산서(연도)</a></li>
+                </ul>  
+            </li>                      
+            -->
+            <li class="liLine" id="li_stln0103" onmouseover="menuclick('sub2');"><a href="http://www.kric.go.kr/jsp/industry/rss/raildispassList.jsp" onfocus="menuclick('sub2');">일반철도여객수송</a>
+                <ul id="sub2" class="ul_sub lc02">
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/raildispassList.jsp">거리별여객수송실적(월)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/raillinepassdivList.jsp">노선별 여객분담율(연도)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/raillinepassmonList.jsp">노선별 여객수송(월)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/railstapassmonList.jsp">역별 여객수송실적(월)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/railcarkindpassList.jsp">차종별 여객수송실적(월)</a></li>
+                </ul> 
+            </li>
+            <li class="liLine" id="li_stln0104" onmouseover="menuclick('sub3');"><a href="http://www.kric.go.kr/jsp/industry/rss/raillinecargoList.jsp" onfocus="menuclick('sub3');">일반철도화물수송</a>
+                <ul id="sub3" class="ul_sub lc03">
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/raillinecargoList.jsp">노선별 화물수송실적(순위)(연도)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/raillinecargoitemList.jsp">노선별 화물수송실적(연도)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/railcargoitemList.jsp">연월별 화물수송실적(연도)</a></li>
+                </ul>
+            </li>
+            <li class="liLine" id="li_stln0105" onmouseover="menuclick('sub4');"><a href="http://www.kric.go.kr/jsp/industry/rss/capitallinepassList.jsp" onfocus="menuclick('sub4');">광역철도여객수송</a>
+                <ul id="sub4" class="ul_sub lc04">
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/capitallinepassList.jsp">수도권전철 선별여객수송실적(월)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/capitalstapassList.jsp">역별발착통과실적(월)</a></li>
+                </ul>
+            </li>
+            <li class="liLine" id="li_stln0106" onmouseover="menuclick('sub5');"><a href="http://www.kric.go.kr/jsp/industry/rss/cityorganpassList.jsp" onfocus="menuclick('sub5');">도시철도여객수송</a>
+                <ul id="sub5" class="ul_sub lc05">
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/cityorganpassList.jsp">기관별 승강차실적(월)</a></li>
+                    <!-- <li><a href="http://www.kric.go.kr/jsp/industry/rss/railCityorganpassList.jsp">기관별 승강차실적(월)_공시자료</a></li>-->
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/citytimepassList.jsp">시간대별 수송실적(월)</a></li>
+                    <!-- <li><a href="http://www.kric.go.kr/jsp/industry/rss/railCitytimepassList.jsp">시간대별 수송실적(월)_공시자료</a></li>-->
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/citystapassList.jsp">역별 승강차실적(월)</a></li>
+                    <!--<li><a href="http://www.kric.go.kr/jsp/industry/rss/railCitystapassList.jsp">역별 승강차실적(월)_공시자료</a></li>-->
+                </ul>
+            </li>
+            <li class="liLine" id="li_stln0107" onmouseover="menuclick('sub6');"><a href="http://www.kric.go.kr/jsp/industry/rss/railPassAccidentList.jsp" onfocus="menuclick('sub6');">철도사고통계</a>
+                <ul id="sub6" class="ul_sub lc06">
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/railPassAccidentList.jsp">지역간철도 여객사고 발생현황</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/railPrghtAccidentList.jsp">지역간철도 화물사고 발생현황</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/railTrainAccidentList.jsp">지역간철도 철도사고 운행장애 발생현황</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/railUrbanWideAccidentList.jsp">도시광역철도 철도교통 사상사고 현황</a></li>
+<!--                    <li><a href="https://www.railsafety.or.kr/content/StatsGeneraltable_ContentView.do" target="_blank">총괄현황</a></li>-->
+<!--                    <li><a href="https://www.railsafety.or.kr/content/StatsPeriod_ContentView.do" target="_blank">기간별현황</a></li>-->
+<!--                    <li><a href="https://www.railsafety.or.kr/content/StatsType_ContentView.do" target="_blank">사고유형별현황 </a></li>-->
+<!--                    <li><a href="https://www.railsafety.or.kr/content/StatsCause_ContentView.do" target="_blank">사고원인별현황 </a></li>-->
+<!--                    <li><a href="https://www.railsafety.or.kr/content/StatsInstitution_ContentView.do" target="_blank">운행기관별 현황</a></li>              -->
+<!--                    <li><a href="https://www.railsafety.or.kr/content/StatsLine_ContentView.do" target="_blank">노선별현황 </a></li>-->
+<!--                    <li><a href="https://www.railsafety.or.kr/content/StatsRail_ContentView.do" target="_blank">철도구분별현황 </a></li>   -->
+<!--                    <li><a href="https://www.railsafety.or.kr/content/StatsDamage_ContentView.do" target="_blank">피해별(사상,재산)현황</a></li>-->
+                </ul> 
+            </li>
+            <li class="liLine" id="li_stln0108" onmouseover="menuclick('sub7');"><a href="http://www.kric.go.kr/jsp/industry/rss/railConstructionPlanList.jsp" onfocus="menuclick('sub7');">철도건설통계</a>
+                <ul id="sub7" class="ul_sub lc06">
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/railConstructionPlanList.jsp">지역간철도 건설계획</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/railConstructionRlList.jsp">지역간철도 건설현황</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/railUrbanWideRlList.jsp">도시광역철도 건설현황</a></li>
+                </ul>
+            </li>
+			<!-- 2022년 12월 02일 센터장님(장동일 부장님) 요청으로 일반철도현황/도시철도시설현황 메뉴 숨김 처리  -->
+			<!-- 
+            <li class="liLine" id="li_stln0107" onmouseover="menuclick('sub6');"><a href="http://www.kric.go.kr/jsp/industry/rss/installlineList.jsp" onfocus="menuclick('sub6');">일반철도시설현황</a>
+                <ul id="sub6" class="ul_sub lc06">
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/installlineList.jsp">노선별 교량,터널,옹벽현황(연도)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/installareaList.jsp">지사별 선로시설물현황(연도)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/installrailList.jsp">지사별 궤도연장(연도)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/installcarList.jsp">차량보유현황(연도)</a></li>
+                </ul> 
+            </li>
+            <li class="liLine" id="li_stln0108" onmouseover="menuclick('sub7');"><a href="http://www.kric.go.kr/jsp/industry/rss/commonstationList.jsp" onfocus="menuclick('sub7');">도시철도시설현황</a>
+              	<ul id="sub7" class="ul_sub lc07">
+                	<!-- li><a href="/jsp/industry/rss/installareapmList.jsp">기관별 구조물현황</a></li-->
+                    <!-- li><a href="/jsp/industry/rss/installareacarList.jsp">기관별 차량현황</a></li-->
+                    <!-- <li><a href="http://www.kric.go.kr/jsp/industry/rss/commonstationList.jsp">도시철도 역현황(연도)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/commonbridgeList.jsp">교량현황(연도)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/commonretainingList.jsp">도시철도 옹벽현황(연도)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/commontunnelList.jsp">도시철도 터널현황(연도)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/commonrailList.jsp">도시철도 레일현황(연도)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/commonturnoutList.jsp">도시철도 분기기현황(연도)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/commonsignalList.jsp">도시철도 신호시설현황(연도)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/commonblockadeList.jsp">도시철도 자동폐색현황(연도)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/commonelectricityList.jsp">도시철도 전력시설현황(연도)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/commontelecomList.jsp">도시철도 통신시설현황(연도)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/commonvehicleList.jsp">도시철도 차량현황(연도)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/commonstncomfortsList.jsp">도시철도 역별편의시설현황(연도)</a></li>
+                </ul>                 
+            </li>
+			-->
+            
+			<!-- 2022년 11월 22일 센터장님(장동일 부장님) 요청으로 전체사용자가 접속할 수 있도록 변경 -->
+            <!-- 2023.05.16  교통공단요청으로 정보 숨김  이유: 정보불일치   -->        
+<!--  숨김 시작 
+            <li class="liLine" id="li_stln0109" onmouseover="menuclick('sub8');"><a href="http://www.kric.go.kr/jsp/industry/rss/railqualtotList.jsp" onfocus="menuclick('sub8');">철도자격현황</a>
+                <ul id="sub8" class="ul_sub lc08">
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/railqualtotList.jsp">자격총괄현황</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/railareaqualList.jsp">소속지사별자격현황</a></li>
+                </ul>                 
+            </li>
+            -->
+            <!-- 
+            <li class="liLine" id="li_stln0110" onmouseover="menuclick('sub9');"><a href="http://www.kric.go.kr/jsp/industry/rss/railAccidentList.jsp" onfocus="menuclick('sub9');">철도사고현황</a>
+                <ul id="sub9" class="ul_sub lc09">
+            -->    
+    				    <!-- 
+                        <li><a href="http://www.kric.go.kr/jsp/industry/rss/raillineaccList.jsp">노선별 사고통계현황</a></li>
+                        <li><a href="http://www.kric.go.kr/jsp/industry/rss/railacckindList.jsp">사고유형별 사고통계현황</a></li>
+                        <li><a href="http://www.kric.go.kr/jsp/industry/rss/railaccdamageList.jsp">피해별 사고통계현황</a></li>
+    					-->
+            <!--                     
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/railAccidentList.jsp">철도사고 유형별 현황(연도)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/railDrivingDisorderList.jsp">운전장애 유형별 현황(연도)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/railAccidentTotalList.jsp">철도사고 총괄(연도)</a></li>
+                    <li><a href="http://www.kric.go.kr/jsp/industry/rss/railaccdamageTotalList.jsp">사고피해 총괄(연도)</a></li>
+                </ul>
+            </li>
+ 숨김 끝 -->
+
+           
+            
+            <!--
+			<li class="liLine" id="li_stln0109" onmouseover="menuclick('sub8');"><a href="#" onclick="userTypeCheck()" onfocus="menuclick('sub8');">철도자격현황</a>
+                <ul id="sub8" class="ul_sub lc08">
+                    <li><a href="#" onclick="userTypeCheck()">자격총괄현황(연도)</a></li>
+                    <li><a href="#" onclick="userTypeCheck()">소속지사별자격현황(연도)</a></li>
+                </ul> 
+            </li>
+            <li class="liLine" id="li_stln0110" onmouseover="menuclick('sub9');"><a href="#" onclick="userTypeCheck()" onfocus="menuclick('sub9');">철도사고현황</a>
+                <ul id="sub9" class="ul_sub lc09">
+				
+                    <li><a href="#" onclick="userTypeCheck()">노선별 사고통계현황</a></li>
+                    <li><a href="#" onclick="userTypeCheck()">사고유형별 사고통계현황</a></li>
+                    <li><a href="#" onclick="userTypeCheck()">피해별 사고통계현황</a></li>
+					
+                    <li><a href="#" onclick="userTypeCheck()">철도사고 유형별 현황(연도) </a></li>
+                    <li><a href="#" onclick="userTypeCheck()">운전장애 유형별 현황(연도)</a></li>
+                    <li><a href="#" onclick="userTypeCheck()">철도사고 총괄(연도)</a></li>
+                    <li><a href="#" onclick="userTypeCheck()">사고피해 총괄(연도)</a></li>
+                </ul> 
+            </li>-->
+            </ul>
+        </nav>
+    </div>
+<!-- local navigation end -->    
+        
+
+
+<script type="text/javascript" >
+<!--
+function annualOpen(){                                                                                                                                                          
+	window.open("/jsp/industry/ass/annualReportList.html", "ns", "width=995,height=763,directories=no,status=no,toolbar=no,menubar=no,scrollbars=auto,resizable=no"); 	changeTarget();
+} 
+
+function f_search(){
+    var vForm = document.forms[0];
+    
+    if(vForm.q_fdate.value=='') {
+        alert('조회년도를 선택하세요');
+        vForm.q_fdate.focus();
+        return false;
+    }
+    
+    new JSearch().run();
+}
+
+function exceldownload(){
+    if(8 <=0){
+        alert("검색된 자료가 없습니다.");
+        return false;
+    }else{    
+        new JExcel().run();
+    }
+}
+
+-->
+</script>  
+
+
+<!-- contents start -->    
+                <div id="flxcnt"><article id="ContentS">
+    	<div id="ttl_area">
+            <h3><img src="/image/sta/ttlh3_sttopr06.gif" alt="도시철도여객수송" /></h3>
+        	<p id="localinfo"><img src="/image/sta/icon_home.gif" width="11" height="13" alt="" /><span>&gt;</span>철도운영현황<span>&gt;</span><font>도시철도여객수송</font><span>&gt;</span><font>역별 승강차실적(월)</font></p>
+        </div>    
+            
+        <div class="subttl_area">    
+            <h4 class="bluebold">역별 승강차실적(월)</h4>
+            <fieldset class="chcyr">
+            <legend>조회 조건</legend>
+            
+            <form action="citystapassList.jsp" method="post" name="main" id="main">     
+            <input type="hidden" name="q_menuId" />     
+            <input type="hidden" name="fdate" id="fdate"  />
+            
+            &nbsp;기관 :&nbsp;
+            <label for="q_org_cd" class="hidden">제공기관 선택</label>
+                 <select id="q_org_cd" name="q_org_cd" title="기관">
+                    
+                        <option value="A010010011" >서울교통공사</option>
+                    
+                        <option value="A010010023" >부산교통공사</option>
+                    
+                        <option value="A010010024" >대구교통공사</option>
+                    
+                        <option value="A010010025" >대전교통공사</option>
+                    
+                        <option value="A010010026" >광주교통공사</option>
+                    
+                        <option value="A010010027" >인천교통공사</option>
+                    
+                        <option value="A010010029" >공항철도</option>
+                    
+                        <option value="A010010030" >서울메트로9</option>
+                    
+                        <option value="A010010041" >부산김해경전철</option>
+                    
+                        <option value="A010010042" >용인경량전철</option>
+                    
+                        <option value="A010010043" >의정부경전철</option>
+                    
+                        <option value="A010010045" >네오트랜스(주)</option>
+                    
+                        <option value="A010010046" selected>경기철도</option>
+                    
+                        <option value="A010010047" >김포골드라인</option>
+                    
+                        <option value="A010010048" >남서울경전철</option>
+                    
+                        <option value="A010010050" >우이신설도시철도</option>
+                    
+                        <option value="A010010053" >새서울철도</option>
+                    
+                        <option value="A010010054" >남양주도시공사</option>
+                    
+                        <option value="A010010055" >구리도시공사</option>
+                    
+                 </select>
+            &nbsp;  
+            <label for="q_fdate" class="hidden">조회년도 선택</label>
+                <select name="q_fdate" id="q_fdate" title="년도">
+                          
+                        <option value="2026" >2026</option> 
+                          
+                        <option value="2025" selected>2025</option> 
+                          
+                        <option value="2024" >2024</option> 
+                          
+                        <option value="2023" >2023</option> 
+                          
+                        <option value="2022" >2022</option> 
+                     
+                </select> 년 &nbsp;
+
+                <input onclick="f_search();return false" name="s_ok" type="image" src="/image/sta/btnm_ok.gif" alt="확인" />
+                </form>
+                
+            </fieldset>
+        </div>
+        
+        <!-- 도움말 start -->        
+        <div class="p_stadesc" >
+        <img src="/image/sta/blt_box_blue.gif" width="12" height="12" alt="" style="margin-bottom:3px" />연월별, 역별 승하차 인원수를 분석할 수 있는 지표<span style="color:#767676">(이 자료는 참고용으로만 사용하시기 바랍니다.)</span>
+         <br />
+         
+         
+              
+            <div class="stabtn_excel" style="position:relative">
+                <a href="#" onclick="showhideAllNav();return false;"><img src="/image/sta/btn_stahelp.gif" width="54" height="54" alt="도움말" /></a>                
+                <div class="stahelp" id="allnavi" style="display:none">
+                    <a href="#" onclick="showhideAllNav();return false;" class="stabtn_helpcls"><span>닫기</span> | X</a>
+                    <h5>역별 승강차실적(월) 도움말</h5>
+                    <p class="p_stahelptxt">■ 본 통계테이블의 각 항목에 대한 설명입니다.</p>
+                    <table summary="항목명과 설명을 보여주는 통계테이블 도움말" class="stahelp_tbl">
+                    <caption class="hidden">통계테이블 도움말</caption>
+                    <thead>
+                        <tr>
+                            <th style="width:17%">항목명</th>
+                            <th style="width:83%">설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    
+                        
+                        <tr>
+                            <td>기관</td>
+                            <td>지자체 철도운영기관 (서울메트로, 부산교통공사,… 등)</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>역명</td>
+                            <td>도시철도 운영기관별 역</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>승차인원(명)</td>
+                            <td>해당 조회기간에 승차한 인원</td>
+                        </tr>
+                        
+                        <tr>
+                            <td>하차인원(명)</td>
+                            <td>해당 조회기간에 하차한 인원</td>
+                        </tr>
+                        
+                        
+                        
+                                                          
+                    </tbody>
+                    </table>
+                </div>
+                
+<!--                <a href="#" onclick="new JExcel().run();return false;" ><img src="/image/sta/btn_excel.gif" width="54" height="54" alt="엑셀파일로 내려받기" /></a>-->
+                <a href="#" onclick="exceldownload()" ><img src="/image/sta/btn_excel.gif" width="54" height="54" alt="엑셀파일로 내려받기" /></a>
+                
+            </div>
+        </div>
+            </article><!-- 도움말 end --> 
+            
+<!-- 게시판 목록 시작 -->   
+        <div class="sheet_div">
+            <div style="margin-bottom:10px">
+                                총 8건의 정보가 검색되었습니다.( <strong>1</strong> / 1 페이지  )
+            </div> 
+            
+            <table class="listtbl_c100" style="width:2600px" summary="조회연도별 기관별 도시철도 역별 승강차실적(월)">
+                <caption class="hidden">역별 승강차실적(월)</caption>
+                <thead>
+                    <tr>
+                        <th class="btmbd_c" rowspan="2">역명 </th>
+                        <th class="btmbd_c" rowspan="2">호(선)명  </th>
+                        <th class="btmbd_g" colspan="2">합계</th>
+                        <th class="btmbd_g" colspan="2">1월</th>
+                        <th class="btmbd_g" colspan="2">2월</th>
+                        <th class="btmbd_g" colspan="2">3월</th>
+                        <th class="btmbd_g" colspan="2">4월</th>
+                        <th class="btmbd_g" colspan="2">5월</th>
+                        <th class="btmbd_g" colspan="2">6월</th>
+                        <th class="btmbd_g" colspan="2">7월</th>
+                        <th class="btmbd_g" colspan="2">8월</th>
+                        <th class="btmbd_g" colspan="2">9월</th>
+                        <th class="btmbd_g" colspan="2">10월</th>
+                        <th class="btmbd_g" colspan="2">11월</th>
+                        <th class="btmbd_g" colspan="2">12월</th>
+                    </tr>
+                    <tr>
+                        <th class="btmbd_c" >승차인원(명) </th>
+                        <th class="btmbd_c" >하차인원(명) </th>
+                        <th class="btmbd_c" >승차인원(명) </th>
+                        <th class="btmbd_c" >하차인원(명) </th>
+                        <th class="btmbd_c" >승차인원(명) </th>
+                        <th class="btmbd_c" >하차인원(명) </th>
+                        <th class="btmbd_c" >승차인원(명) </th>
+                        <th class="btmbd_c" >하차인원(명) </th>
+                        <th class="btmbd_c" >승차인원(명) </th>
+                        <th class="btmbd_c" >하차인원(명) </th>
+                        <th class="btmbd_c" >승차인원(명) </th>
+                        <th class="btmbd_c" >하차인원(명) </th>
+                        <th class="btmbd_c" >승차인원(명) </th>
+                        <th class="btmbd_c" >하차인원(명) </th>
+                        <th class="btmbd_c" >승차인원(명) </th>
+                        <th class="btmbd_c" >하차인원(명) </th>
+                        <th class="btmbd_c" >승차인원(명) </th>
+                        <th class="btmbd_c" >하차인원(명) </th>
+                        <th class="btmbd_c" >승차인원(명) </th>
+                        <th class="btmbd_c" >하차인원(명) </th>
+                        <th class="btmbd_c" >승차인원(명) </th>
+                        <th class="btmbd_c" >하차인원(명) </th>
+                        <th class="btmbd_c" >승차인원(명) </th>
+                        <th class="btmbd_c" >하차인원(명) </th>
+                        <th class="btmbd_c" >승차인원(명) </th>
+                        <th class="btmbd_c" >하차인원(명) </th>
+                    </tr>                    
+                </thead>
+                <tbody>
+                    
+                    
+                    
+                    <tr>
+                        <td class="tdcol" colspan="2">합 계</td>
+                        <td class="tdrcol">27,613,514</td>
+                        <td class="tdrcol">26,393,628</td>
+                        <td class="tdrcol">2,057,912</td>
+                        <td class="tdrcol">1,966,767</td>
+                        <td class="tdrcol">2,147,212</td>
+                        <td class="tdrcol">2,053,031</td>
+                        <td class="tdrcol">2,387,511</td>
+                        <td class="tdrcol">2,284,522</td>
+                        <td class="tdrcol">2,419,244</td>
+                        <td class="tdrcol">2,309,155</td>
+                        <td class="tdrcol">2,346,212</td>
+                        <td class="tdrcol">2,241,472</td>
+                        <td class="tdrcol">2,241,544</td>
+                        <td class="tdrcol">2,142,671</td>
+                        <td class="tdrcol">2,378,112</td>
+                        <td class="tdrcol">2,271,989</td>
+                        <td class="tdrcol">2,202,528</td>
+                        <td class="tdrcol">2,106,084</td>
+                        <td class="tdrcol">2,394,414</td>
+                        <td class="tdrcol">2,294,121</td>
+                        <td class="tdrcol">2,180,995</td>
+                        <td class="tdrcol">2,088,066</td>
+                        <td class="tdrcol">2,364,098</td>
+                        <td class="tdrcol">2,258,823</td>
+                        <td class="tdrcol">2,493,732</td>
+                        <td class="tdrcol">2,376,927</td>
+                    </tr>
+                    
+                    
+                    
+                    
+                    
+                    
+                    <tr>
+                        <td class="tdcol">미금</td>
+                        <td class="tdcol">신분당선</td>
+                        <td class="tdr">4,913,198</td>
+                        <td class="tdr">4,562,509</td>
+                        <td class="tdr">369,628</td>
+                        <td class="tdr">344,313</td>
+                        <td class="tdr">382,200</td>
+                        <td class="tdr">357,001</td>
+                        <td class="tdr">426,435</td>
+                        <td class="tdr">397,563</td>
+                        <td class="tdr">433,790</td>
+                        <td class="tdr">402,589</td>
+                        <td class="tdr">419,567</td>
+                        <td class="tdr">387,915</td>
+                        <td class="tdr">404,167</td>
+                        <td class="tdr">372,376</td>
+                        <td class="tdr">423,864</td>
+                        <td class="tdr">390,335</td>
+                        <td class="tdr">390,637</td>
+                        <td class="tdr">361,791</td>
+                        <td class="tdr">421,912</td>
+                        <td class="tdr">395,215</td>
+                        <td class="tdr">383,712</td>
+                        <td class="tdr">357,827</td>
+                        <td class="tdr">413,850</td>
+                        <td class="tdr">385,831</td>
+                        <td class="tdr">443,436</td>
+                        <td class="tdr">409,753</td>
+                    </tr>
+                    
+                    
+                    
+                    
+                    
+                    <tr>
+                        <td class="tdcol">동천</td>
+                        <td class="tdcol">신분당선</td>
+                        <td class="tdr">3,375,382</td>
+                        <td class="tdr">3,117,126</td>
+                        <td class="tdr">250,133</td>
+                        <td class="tdr">231,440</td>
+                        <td class="tdr">264,653</td>
+                        <td class="tdr">244,155</td>
+                        <td class="tdr">290,024</td>
+                        <td class="tdr">267,680</td>
+                        <td class="tdr">295,904</td>
+                        <td class="tdr">273,225</td>
+                        <td class="tdr">283,354</td>
+                        <td class="tdr">261,934</td>
+                        <td class="tdr">274,762</td>
+                        <td class="tdr">254,973</td>
+                        <td class="tdr">292,284</td>
+                        <td class="tdr">271,136</td>
+                        <td class="tdr">272,132</td>
+                        <td class="tdr">250,951</td>
+                        <td class="tdr">294,975</td>
+                        <td class="tdr">272,171</td>
+                        <td class="tdr">264,763</td>
+                        <td class="tdr">244,526</td>
+                        <td class="tdr">289,109</td>
+                        <td class="tdr">266,017</td>
+                        <td class="tdr">303,289</td>
+                        <td class="tdr">278,918</td>
+                    </tr>
+                    
+                    
+                    
+                    
+                    
+                    <tr>
+                        <td class="tdcol">수지구청</td>
+                        <td class="tdcol">신분당선</td>
+                        <td class="tdr">4,949,077</td>
+                        <td class="tdr">4,941,046</td>
+                        <td class="tdr">374,103</td>
+                        <td class="tdr">375,465</td>
+                        <td class="tdr">392,879</td>
+                        <td class="tdr">392,708</td>
+                        <td class="tdr">424,499</td>
+                        <td class="tdr">423,268</td>
+                        <td class="tdr">425,582</td>
+                        <td class="tdr">424,226</td>
+                        <td class="tdr">415,085</td>
+                        <td class="tdr">415,190</td>
+                        <td class="tdr">399,452</td>
+                        <td class="tdr">399,648</td>
+                        <td class="tdr">427,085</td>
+                        <td class="tdr">425,602</td>
+                        <td class="tdr">402,897</td>
+                        <td class="tdr">400,777</td>
+                        <td class="tdr">425,038</td>
+                        <td class="tdr">422,831</td>
+                        <td class="tdr">392,652</td>
+                        <td class="tdr">393,735</td>
+                        <td class="tdr">423,722</td>
+                        <td class="tdr">422,986</td>
+                        <td class="tdr">446,083</td>
+                        <td class="tdr">444,610</td>
+                    </tr>
+                    
+                    
+                    
+                    
+                    
+                    <tr>
+                        <td class="tdcol">성복</td>
+                        <td class="tdcol">신분당선</td>
+                        <td class="tdr">5,768,411</td>
+                        <td class="tdr">5,516,844</td>
+                        <td class="tdr">437,533</td>
+                        <td class="tdr">415,663</td>
+                        <td class="tdr">452,316</td>
+                        <td class="tdr">431,208</td>
+                        <td class="tdr">496,759</td>
+                        <td class="tdr">474,824</td>
+                        <td class="tdr">500,723</td>
+                        <td class="tdr">477,682</td>
+                        <td class="tdr">490,879</td>
+                        <td class="tdr">467,784</td>
+                        <td class="tdr">469,805</td>
+                        <td class="tdr">450,041</td>
+                        <td class="tdr">497,728</td>
+                        <td class="tdr">477,954</td>
+                        <td class="tdr">457,804</td>
+                        <td class="tdr">441,637</td>
+                        <td class="tdr">494,294</td>
+                        <td class="tdr">474,329</td>
+                        <td class="tdr">457,262</td>
+                        <td class="tdr">437,654</td>
+                        <td class="tdr">490,302</td>
+                        <td class="tdr">468,258</td>
+                        <td class="tdr">523,006</td>
+                        <td class="tdr">499,810</td>
+                    </tr>
+                    
+                    
+                    
+                    
+                    
+                    <tr>
+                        <td class="tdcol">상현</td>
+                        <td class="tdcol">신분당선</td>
+                        <td class="tdr">3,230,877</td>
+                        <td class="tdr">3,045,350</td>
+                        <td class="tdr">241,755</td>
+                        <td class="tdr">228,202</td>
+                        <td class="tdr">251,257</td>
+                        <td class="tdr">238,694</td>
+                        <td class="tdr">278,627</td>
+                        <td class="tdr">262,127</td>
+                        <td class="tdr">283,840</td>
+                        <td class="tdr">267,351</td>
+                        <td class="tdr">272,002</td>
+                        <td class="tdr">256,271</td>
+                        <td class="tdr">261,501</td>
+                        <td class="tdr">247,851</td>
+                        <td class="tdr">280,023</td>
+                        <td class="tdr">265,147</td>
+                        <td class="tdr">261,160</td>
+                        <td class="tdr">245,014</td>
+                        <td class="tdr">280,819</td>
+                        <td class="tdr">265,392</td>
+                        <td class="tdr">253,665</td>
+                        <td class="tdr">238,884</td>
+                        <td class="tdr">275,792</td>
+                        <td class="tdr">259,030</td>
+                        <td class="tdr">290,436</td>
+                        <td class="tdr">271,387</td>
+                    </tr>
+                    
+                    
+                    
+                    
+                    
+                    <tr>
+                        <td class="tdcol">광교중앙</td>
+                        <td class="tdcol">신분당선</td>
+                        <td class="tdr">4,164,305</td>
+                        <td class="tdr">4,090,369</td>
+                        <td class="tdr">302,508</td>
+                        <td class="tdr">296,262</td>
+                        <td class="tdr">316,234</td>
+                        <td class="tdr">309,472</td>
+                        <td class="tdr">357,134</td>
+                        <td class="tdr">352,756</td>
+                        <td class="tdr">363,434</td>
+                        <td class="tdr">356,517</td>
+                        <td class="tdr">355,679</td>
+                        <td class="tdr">350,767</td>
+                        <td class="tdr">335,811</td>
+                        <td class="tdr">328,322</td>
+                        <td class="tdr">361,358</td>
+                        <td class="tdr">354,131</td>
+                        <td class="tdr">330,618</td>
+                        <td class="tdr">325,120</td>
+                        <td class="tdr">365,757</td>
+                        <td class="tdr">360,687</td>
+                        <td class="tdr">330,855</td>
+                        <td class="tdr">324,141</td>
+                        <td class="tdr">363,253</td>
+                        <td class="tdr">357,380</td>
+                        <td class="tdr">381,664</td>
+                        <td class="tdr">374,814</td>
+                    </tr>
+                    
+                    
+                    
+                    
+                    
+                    <tr>
+                        <td class="tdcol">광교</td>
+                        <td class="tdcol">신분당선</td>
+                        <td class="tdr">1,212,264</td>
+                        <td class="tdr">1,120,384</td>
+                        <td class="tdr">82,252</td>
+                        <td class="tdr">75,422</td>
+                        <td class="tdr">87,673</td>
+                        <td class="tdr">79,793</td>
+                        <td class="tdr">114,033</td>
+                        <td class="tdr">106,304</td>
+                        <td class="tdr">115,971</td>
+                        <td class="tdr">107,565</td>
+                        <td class="tdr">109,646</td>
+                        <td class="tdr">101,611</td>
+                        <td class="tdr">96,046</td>
+                        <td class="tdr">89,460</td>
+                        <td class="tdr">95,770</td>
+                        <td class="tdr">87,684</td>
+                        <td class="tdr">87,280</td>
+                        <td class="tdr">80,794</td>
+                        <td class="tdr">111,619</td>
+                        <td class="tdr">103,496</td>
+                        <td class="tdr">98,086</td>
+                        <td class="tdr">91,299</td>
+                        <td class="tdr">108,070</td>
+                        <td class="tdr">99,321</td>
+                        <td class="tdr">105,818</td>
+                        <td class="tdr">97,635</td>
+                    </tr>
+                    
+                    
+                    
+                                                            
+                </tbody>
+            </table>
+            <br />
+            <div>
+            <img src="/image/sta/blt_box_blue.gif" width="12" height="12" alt="" style="margin-bottom:3px" />&nbsp;출처 : 각 지자체 도시철도공사
+            </div>
+                
+            <!-- 페이지 이동 시작 -->
+            <div class="navigation">
+               <div class="navigation"><strong>1</strong>&#160;</div>
+            </div>
+            <!-- 페이지 이동 끝 -->
+                    
+        </div>
+<!-- 게시판 목록 끝 -->            
+            
+    </div>
+<!-- contents end -->    
+
+
+<!-- bottom.jsp --> 
+  </div>
+
+
+<script type="text/javascript" src="/js/jquery-1.9.1.min.js"></script>
+<script type="text/javascript"><!--
+    function idChekc(){    
+        alert("사용자가 존재하지 않습니다.");        
+    }
+    function pwChekc(){    
+        alert("비밀번호가 일지하지 않습니다.");
+    }
+//
+
+
+
+if (window.location.search == "" ) {
+    
+    var hrefVal = "";
+    var hrefFlag = false;
+    
+    var param1 = "";
+    var param2 = "";
+    var param3 = "";
+    var param4 = "2025";
+     
+    if (param1 != "" || param2 != "" || param3 != "" || param4 != "" ) {
+
+    }
+    else {
+        if (document.getElementById("q_sdate")) {
+            
+            
+            if (document.getElementById("q_edate")) {
+                hrefVal = window.location.href + "?q_sdate="+document.getElementById("q_sdate").options[document.getElementById("q_sdate").options.length-1].value;
+            }
+            else if (document.getElementById("q_org_typ"))  {
+                 hrefVal = window.location.href + "?q_sdate="+document.getElementById("q_sdate").options[1].value +"&q_org_typ="+document.getElementById("q_org_typ").options[1].value;
+            }
+            else {
+                hrefVal = window.location.href + "?q_sdate="+document.getElementById("q_sdate").options[1].value;
+            }
+            
+            hrefFlag = true;
+        }
+        if (document.getElementById("q_edate")) {
+            if (hrefFlag) {
+                hrefVal = hrefVal + "&q_edate="+document.getElementById("q_edate").options[1].value
+            }
+            else {
+                href = window.location.href + "?q_edate="+document.getElementById("q_edate").options[1].value
+            
+            }
+            hrefFlag = false;
+        }
+            
+        if (document.getElementById("q_fdate")) {
+            if (document.getElementById("q_fdate") && document.getElementById("q_org_cd")) {
+                hrefVal = window.location.href + "?q_fdate="+document.getElementById("q_fdate").options[0].value +"&q_org_cd="+document.getElementById("q_org_cd").options[0].value;
+            }
+            else if (document.getElementById("q_fdate") && document.getElementById("q_param_cd")){
+                hrefVal = window.location.href + "?q_fdate="+document.getElementById("q_fdate").options[0].value +"&q_param_cd="+document.getElementById("q_param_cd").options[0].value;
+            }
+            else if (document.getElementById("q_fdate") && document.getElementById("q_type_cd")){
+                hrefVal = window.location.href + "?q_fdate="+document.getElementById("q_fdate").options[0].value +"&q_type_cd="+document.getElementById("q_type_cd").options[0].value;
+            }
+            else if (document.getElementById("q_dt"))  {
+                hrefVal = window.location.href + "?q_dt="+document.getElementById("q_dt").options[0].value;
+            }
+            else if (document.getElementById("q_fdate"))  {
+                hrefVal = window.location.href + "?q_fdate="+document.getElementById("q_fdate").options[0].value;
+            }
+            else {
+                hrefVal = window.location.href + "?q_sdate="+document.getElementById("q_sdate").options[1].value;
+            }
+            hrefFlag = true;
+            
+        }
+        if (document.getElementById("q_month")) {
+            if (hrefFlag) {
+                hrefVal = hrefVal + "&q_month="+document.getElementById("q_month").options[document.getElementById("q_month").options.length-1].value
+            }
+            else {
+                href = window.location.href + "?q_month="+document.getElementById("q_month").options[document.getElementById("q_month").options.length-1].value
+            }
+        }
+        
+        if (hrefVal != "") {
+            window.location.href =  hrefVal;
+        }
+        
+    }
+    
+}
+
+
+
+-->
+
+
+</script>
+
+   <footer>
+    <div class="top">
+        <ul>
+            <li>
+                <a href="http://www.kric.go.kr/jsp/board/portal/sub07/centerIntro.jsp">센터소개</a>
+            </li>|
+            <li>
+                <a href="http://www.kric.go.kr/jsp/board/portal/sub07/userAgreement.jsp">이용약관</a>
+            </li>|
+            <li>
+                <a href="http://www.kric.go.kr/jsp/board/portal/sub07/privateProtect.jsp" style="color: #4670cf;">개인정보처리방침</a>
+            </li>|
+            <li>
+                <a href="javascript:popEasyVersion()" title="팝업창으로 열림" >개인정보처리방침 EASY 버전</a>
+            </li>|        
+            <li>
+                <a href="http://www.kric.go.kr/jsp/board/portal/sub07/qna/contactList.jsp">고객의 소리</a>
+            </li>|
+            <li>
+                <a href="javascript:void(0)" onclick="fn_krUserCheck('https://data.molit.go.kr/systemQuality/list?system_id=S0047', 'Y', '_blank'); return false;" title="새 창으로 열림">
+                                품질오류신고 및 확인
+                </a>
+            </li>
+        </ul>
+        <p>
+             <img src="/2023_renewal/img/footer_up.png" alt="맨위로"><span>맨위로</span>
+        </p>
+        <script>
+            var $jq = jQuery.noConflict();
+            
+            $jq(document).ready(function(){
+                $jq('footer .top p').on('click', function() {
+                    $jq('html, body').animate({ scrollTop: 0 }, 500);
+                    return false;
+                });
+            });
+     
+        //개인정보처리방침 EasyVersion 팝업 2025.07.21 국토부요청처리
+        /**
+                개인정보처리방침 EasyVersion 팝업 2025.07.21 국토부요청처리
+        */
+        function popEasyVersion(){
+            var url = "http://www.kric.go.kr/popup/easyVersionPopup.jsp";    
+            var PopUP = window.open(url, "easyVersion", "width=680,height=750,directories=no,status=no,toolbar=no,menubar=no,scrollbars=no,resizable=no");
+        }        
+        </script>
+    
+    </div>
+
+    <div class="bottom">
+    
+        <div class="flexbox">
+    
+            <div class="left">
+                <a href="javascript:void(0)" onclick="fn_krUserCheck('http://www.molit.go.kr/', 'Y', '_blank'); return false;" title="새 창으로 열림">
+                    <img src="/2023_renewal/img/footer_left01.png" alt="국토교통부">
+                </a>
+                <a href="javascript:void(0)" onclick="fn_krUserCheck('http://www.kr.or.kr/', 'Y', '_blank'); return false;" title="새 창으로 열림">
+                    <img src="/2023_renewal/img/footer_left02.png" alt="국가철도공단">
+                </a>
+                <p>(34618) 대전광역시 동구 중앙로 242 국가철도공단<br>TEL 042-621-8733 &nbsp; &nbsp; <br class="mobile">직업정보제공사업 신고번호
+                    J1700020200008호<br>Copyright ⓒ 철도산업정보센터 All rights reserved.</p>
+            </div>
+    
+            <div class="right">
+                <a href="javascript:void(0)" onclick="fn_krUserCheck('http://facebook.com/kric.gov', 'Y', '_blank'); return false;" title="새 창으로 열림">
+                    <img src="/2023_renewal/img/footer_right02.png" alt="facebook">
+                </a>
+                <a href="javascript:void(0)" onclick="fn_krUserCheck('http://twitter.com/kricgokr', 'Y', '_blank'); return false;" title="새 창으로 열림">
+                    <img src="/2023_renewal/img/footer_right03.png" alt="twitter">
+                </a>
+                <a href="javascript:void(0)" onclick="fn_krUserCheck('http://blog.naver.com/kricorkr', 'Y', '_blank'); return false;" title="새 창으로 열림">
+                    <img src="/2023_renewal/img/footer_right04.png" alt="naver">
+                </a>
+            </div>
+    
+        </div>
+    </div>
+
+  </footer>
+
+<img src="/VisitLog.do?referer=null&amp;menuid=M09090116&amp;url=/jsp/industry/rss/citystapassList.jsp&amp;query=q_fdate=2025@q_org_cd=A010010046" width="1" height="1" alt=""/>
+</div>
+</body>
+</html>
+
+
+                    
