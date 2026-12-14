@@ -634,9 +634,14 @@
     });
 
     if (o.marks) {
+      const own = series.find((t) => t.key === sel);
+      const known = own ? own.months.filter((v) => v != null) : [];
+      const vmin = Math.min(...known), vmax = Math.max(...known);
       o.marks.forEach((d) => {
         const edge = x(d.m) > W - m.r - 30 ? 'end' : x(d.m) < m.l + 40 ? 'start' : 'middle';
-        svg.append('text').attr('class', 'lbl fx on').attr('x', x(d.m)).attr('y', y(d.v) - 10)
+        // 가장 적은 달은 골짜기라 위에 쓰면 선과 겹친다. 아래에 쓰되, 가로축에 닿을 만큼 낮으면 위에 쓴다
+        const below = d.v === vmin && vmin !== vmax && y(d.v) + 24 < y(0);
+        svg.append('text').attr('class', 'lbl fx on').attr('x', x(d.m)).attr('y', below ? y(d.v) + 20 : y(d.v) - 10)
           .attr('text-anchor', edge).text(narrow ? Math.round(d.v / 1e4) + '만' : ko(d.v));
       });
     }

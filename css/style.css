@@ -897,3 +897,10 @@ body::before {
 
 /* 펼침 화살표를 판 오른쪽 끝에 붙인다 */
 .month-table summary { justify-content: space-between; }
+
+/* ===== 작은 다듬기 ===== */
+/* 다음·앞 역 영어 이름: 한 줄에서 자르지 않고 두 줄까지 보여 준다 */
+.nb-en { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; max-width: none; line-height: 1.25; text-overflow: clip; }
+/* 홈(휴대폰): 검색 영역 아래 여백(28px)에 토글 위 여백(36px)이 또 더해져 64px 비던 것을 28px로 */
+.results:empty { margin-top: 0; }
+@media (max-width: 680px) { .block-head + .home-switch { margin-top: 0; } }
