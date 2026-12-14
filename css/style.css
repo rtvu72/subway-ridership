@@ -59,6 +59,8 @@ html.theme-fade *, html.theme-fade *::before {
 /* 눌렀을 때 파란 네모가 번쩍이거나 버튼 글자가 파랗게 선택되는 것을 막는다(키보드 초점 표시는 그대로) */
 button, a, summary, [role="button"], .chart svg { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
 input { -webkit-user-select: text; user-select: text; }
+html.by-pointer :is(button, a, summary, [role="button"], .chart svg):focus-visible { outline: none; }
+html.by-pointer button.nb:focus-visible { background: none; }
 
 html { scroll-behavior: smooth; }
 

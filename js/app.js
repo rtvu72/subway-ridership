@@ -122,6 +122,11 @@
   /* ---------- motion ---------- */
   const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EASE = 'cubic-bezier(.5, 0, .2, 1)';
+
+  // 손가락·마우스로 눌렀을 때는 초점 테두리(파란 네모)를 숨기고, 키보드를 쓰면 다시 보여 준다
+  const docEl = document.documentElement;
+  ['pointerdown', 'touchstart', 'mousedown'].forEach((t) => addEventListener(t, () => docEl.classList.add('by-pointer'), { capture: true, passive: true }));
+  addEventListener('keydown', (ev) => { if (ev.key === 'Tab' || ev.key.startsWith('Arrow') || ev.key === 'Enter' || ev.key === ' ') docEl.classList.remove('by-pointer'); }, true);
   // 차트는 화면에 처음 들어올 때 선을 그려 나가고, 이후 사용자가 고른 선만 다시 그린다.
   const io = REDUCE ? null : new IntersectionObserver((entries) => {
     entries.forEach((e) => {
