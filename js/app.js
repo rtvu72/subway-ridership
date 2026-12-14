@@ -4,14 +4,14 @@
   // 서울 도시철도 노선 안내에 쓰이는 호선 색
   const LINE_COLOR = {
     1: '#0052a4', 2: '#00a84d', 3: '#ef7c1c', 4: '#00a5de', 5: '#996cac', 6: '#cd7c2f', 7: '#747f00', 8: '#e6186c', 9: '#bdb092',
-    GJ: '#77c4a3', SB: '#f5a200', GC: '#0c8e72', GG: '#003da5', AR: '#0090d2', UI: '#b0ce18', SL: '#6789ca', WS: '#8fc31f',
+    GJ: '#77c4a3', SB: '#f5a200', GC: '#0c8e72', GG: '#003da5', AR: '#0090d2', UI: '#b0ce18', SL: '#6789ca', WS: '#8fc31f', I1: '#7ca8d5', I2: '#ed8b00',
     // 부산 도시철도 노선 안내 색
     B1: '#f06a00', B2: '#81bf48', B3: '#bb8c00', B4: '#217dcb', DH: '#0054a6'
   };
   // 숫자 호선 다음에 광역·경전철 노선을 이 순서로 둔다
-  const LINE_ORDER = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'GJ', 'SB', 'GC', 'GG', 'AR', 'UI', 'SL', 'WS', 'B1', 'B2', 'B3', 'B4', 'DH'];
+  const LINE_ORDER = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'GJ', 'SB', 'GC', 'GG', 'AR', 'UI', 'SL', 'WS', 'I1', 'I2', 'B1', 'B2', 'B3', 'B4', 'DH'];
   const LINE_NAME = {
-    GJ: '경의중앙선', SB: '수인분당선', GC: '경춘선', GG: '경강선', AR: '공항철도', UI: '우이신설선', SL: '신림선', WS: '서해선',
+    GJ: '경의중앙선', SB: '수인분당선', GC: '경춘선', GG: '경강선', AR: '공항철도', UI: '우이신설선', SL: '신림선', WS: '서해선', I1: '인천 1호선', I2: '인천 2호선',
     B1: '부산 1호선', B2: '부산 2호선', B3: '부산 3호선', B4: '부산 4호선', DH: '동해선'
   };
   // 수도권과 부산은 이어지는 노선이 없어 따로 보여 준다. 순위와 역 수도 지역 안에서 센다.
@@ -25,14 +25,14 @@
   const lineLocal = (l) => (/^B\d$/.test(l) ? l[1] + '호선' : lineName(l));
   // 이 사이트에는 없지만 갈아타기 표시에 나오는 노선: [이름, 짧은 이름, 색]
   const OTHER_LINE = {
-    SBD: ['신분당선', '신분당', '#d4003b'], I1: ['인천1호선', '인천1', '#7ca8d5'], I2: ['인천2호선', '인천2', '#ed8b00'],
+    SBD: ['신분당선', '신분당', '#d4003b'],
     GOLD: ['김포골드라인', '김포골드', '#a17800'], UJB: ['의정부경전철', '의정부', '#fd8100'], EVER: ['용인에버라인', '에버라인', '#56ad2d'],
     GTXA: ['GTX-A', 'GTX-A', '#9a6292'], BGL: ['부산김해경전철', '김해', '#8652a1'],
     // 일반·고속열차: 그 역에 서는 열차가 있다는 표시
     KTX: ['KTX(KTX-이음 포함) 정차', 'KTX', '#1b4f9c'], ITX: ['ITX(새마을·마음·청춘) 정차', 'ITX', '#6b7780']
   };
   // 호선 버튼과 역명판 동그라미에 쓰는 짧은 이름
-  const lineShort = (l) => (/^B\d$/.test(l) ? l[1] : LINE_NAME[l] ? LINE_NAME[l].replace(/선$/, '') : l);
+  const lineShort = (l) => (/^I\d$/.test(l) ? '인천' + l[1] : /^B\d$/.test(l) ? l[1] : LINE_NAME[l] ? LINE_NAME[l].replace(/선$/, '') : l);
   // 호선 색 위 글자는 흰색과 짙은 색 중 대비가 더 큰 쪽을 쓴다 (WCAG 상대 휘도 기준)
   const INK = '#1e2a30';
   function luminance(hex) {
@@ -535,7 +535,12 @@
     }
     t('(' + ko(hi.v) + '\u00a0명), 가장 적었던 달은 '); b(lo.m + '월');
     t('(' + ko(lo.v) + '\u00a0명)이었습니다.');
-    if (known.length < 12) t(' 비어 있는 달은 원자료에 값이 없는 달입니다.');
+    if (known.length < 12) {
+      const first = known[0].m;
+      // 중간에 빈 달 없이 늦게부터 있으면 그해에 문을 연 역이다
+      if (first > 1 && known.length === 13 - first) t(' ' + first + '월부터 숫자가 있습니다. 그 전에는 이 역이 문을 열지 않았습니다.');
+      else t(' 비어 있는 달은 원자료에 값이 없는 달입니다.');
+    }
     // 환승역 숫자를 읽는 법은 핵심 숫자를 가리지 않게 요약 아래 작은 줄에 따로 둔다
     const note = $('#st-note');
     note.replaceChildren();
@@ -996,10 +1001,11 @@
   function renderHourly(s) {
     const d = hourData(s);
     $('#hour-body').hidden = !d;
+    $('#to-hour').hidden = !d;
     const none = $('#hour-none');
     none.hidden = !!d;
     if (!d) {
-      none.textContent = withYeok(s.label) + '의 시간대별 자료는 이 사이트에 없습니다. 시간대별로는 서울교통공사 1~8호선 구간과 부산 1~4호선의 역만 담았고, 월별 자료와 숫자가 맞지 않는 몇몇 환승역은 뺐습니다.';
+      none.textContent = withYeok(s.label) + '은 시간대별 자료가 없습니다. 어느 역에 있는지는 아래 ‘자료 출처’에 적었습니다.';
       return;
     }
     drawHourly(s);
@@ -1041,7 +1047,7 @@
     const rings = [[off, 'var(--ink)'], [on, 'var(--line-stroke)']].map(([a, c]) => svg.append('circle').attr('r', 5.5)
       .style('fill', c).style('stroke', 'var(--paper)').attr('stroke-width', 2).style('display', 'none'));
     const read = $('#hour-read');
-    const idle = '시간대를 가리키거나 누르면 그 시간의 인원이 나옵니다.';
+    const idle = '시간대를 가리키거나 누르면 인원이 나옵니다.';
     function show(i) {
       if (i == null) { hourSel = null; guide.style('display', 'none'); rings.forEach((r) => r.style('display', 'none')); read.textContent = idle; return; }
       hourSel = i;
@@ -1080,6 +1086,7 @@
     }));
   }
 
+  $('#to-hour').addEventListener('click', () => { const h = $('#hour-title'); h.setAttribute('tabindex', '-1'); h.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' }); h.focus({ preventScroll: true }); });
   document.querySelectorAll('#hour-day button').forEach((b) => b.addEventListener('click', () => { stState.day = +b.dataset.day; drawHourly(cur()); }));
 
   /* ---------- home ---------- */
