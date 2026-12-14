@@ -19,6 +19,7 @@
 | `busan.py` | 부산 1~4호선(부산교통공사 시간대별)과 동해선(코레일)을 data.js·names.js·neighbors.js·transfers.js·shared.js에 덧붙임 | `시간대별.csv 코레일.csv std.csv 프로젝트폴더` |
 | `hourly.py` | 서울교통공사·부산교통공사 시간대별 일별 자료를 역마다 평일·휴일 20칸 평균으로 줄여 js/hourly.js를 새로 만듦(덧붙이지 않고 덮어씀) | `서울.csv 부산.csv 인천.csv 프로젝트폴더` |
 | `incheon.py` | 인천교통공사 1·2호선(2025)을 data.js·names.js·neighbors.js·transfers.js에 덧붙임(두 번 돌리면 중복) | `인천.csv std.csv 프로젝트폴더` |
+| `kric.py` | 철도통계(KRiC) ‘역별 승강차실적(월)’ 2025년 조회 화면 HTML에서 신분당선·용인 에버라인·의정부경전철을 data.js·names.js·neighbors.js·transfers.js에 덧붙임(두 번 돌리면 중복, 화면 주소는 파일 첫 줄에 있음) | `HTML폴더 std.csv 프로젝트폴더` |
 | `en.py` | 역 영어 이름표(names.js) 만들기 | `std.csv data.js 출력.js` |
 | `nb.py` | 앞·뒤 역(neighbors.js) 계산 | `std.csv data.js neighbors.js 출력.json` |
 | `tr.py` | 같은 이름 역의 갈아타기(transfers.js) 계산 | `std.csv data.js 출력.json` |
