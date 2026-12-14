@@ -1307,7 +1307,10 @@
   // 휴대폰에서는 역명판이 노선 버튼과 검색 아래에 있어, 메인이나 링크로 들어오면 고른 역이 첫 화면에 보이게 역명판으로 바로 내려간다
   const toSign = () => {
     if (window.innerWidth >= 900) return false;
-    window.scrollTo(0, window.scrollY + $('#sign').getBoundingClientRect().top - 12);
+    const go = () => window.scrollTo(0, window.scrollY + $('#sign').getBoundingClientRect().top - 12);
+    go();
+    // 메인에서 넘어올 때는 화면이 바뀌는 사이에 높이가 달라질 수 있어, 한 프레임 뒤에 한 번 더 맞춘다
+    requestAnimationFrame(go);
     return true;
   };
   function route(first) {
