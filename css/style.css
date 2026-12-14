@@ -427,6 +427,19 @@ button.nb:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; 
 .compare-key li { display: flex; align-items: center; gap: 8px; }
 .compare-key .sw { width: 28px; height: 0; border-top: 3px solid var(--line-stroke); }
 .compare-key .pair .sw { border-top: 2.5px dashed var(--pair-stroke); }
+
+/* 시간대별 */
+.hourly .sub-title { margin-top: 44px; }
+.hour-none { margin: 8px 0 0; font-size: 15px; line-height: 1.65; color: var(--ink-2); }
+.hour-day { margin: 14px 0 12px; }
+.hour-key { margin-bottom: 8px; }
+.hour-key .off .sw { border-top: 3px solid var(--ink); }
+.hour-key .on .sw { border-top: 3px solid var(--line-stroke); }
+.hour-read { min-height: 3.3em; margin: 8px 0 0; font-size: 15px; line-height: 1.65; color: var(--ink-2); }
+.hour-read b { color: var(--ink); font-weight: 600; }
+.hour-sum { margin-top: 4px; }
+.chart .hour-guide { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 3; }
+
 .compare-pick { margin: 2px 0 10px; max-width: 420px; }
 .compare-pick .search-label { margin-top: 4px; }
 .results small.where { margin-left: 2px; }

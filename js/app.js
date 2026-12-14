@@ -565,6 +565,7 @@
 
     renderCompare(s);
     drawMonths(s, hi, lo, user && changed ? 'all' : null);
+    renderHourly(s);
     renderTop(s, same, user && changed ? (lineChanged ? 'all' : 'hl') : null);
   }
 
@@ -985,6 +986,102 @@
     }
   });
 
+  /* ---------- 시간대별 ---------- */
+  // 칸 20개: 06시 이전, 6~7시 … 23~24시, 24시 이후
+  const hourName = (i) => (i === 0 ? '06시 이전' : i === 19 ? '24시 이후' : (i + 5) + '~' + (i + 6) + '시');
+  const hourData = (s) => { const H = window.HOURLY || {}; return H[s.code] || H[s.code.split('-')[0]] || null; };
+  const argmax = (a) => a.reduce((b, v, i) => (v > a[b] ? i : b), 0);
+  let hourSel = null;
+
+  function renderHourly(s) {
+    const d = hourData(s);
+    $('#hour-body').hidden = !d;
+    const none = $('#hour-none');
+    none.hidden = !!d;
+    if (!d) {
+      none.textContent = withYeok(s.label) + '의 시간대별 자료는 이 사이트에 없습니다. 시간대별로는 서울교통공사 1~8호선 구간과 부산 1~4호선의 역만 담았고, 월별 자료와 숫자가 맞지 않는 몇몇 환승역은 뺐습니다.';
+      return;
+    }
+    drawHourly(s);
+  }
+
+  function drawHourly(s) {
+    const d = hourData(s);
+    if (!d || $('#hour-body').hidden) return;
+    const day = stState.day || 0;
+    const on = d[day * 2], off = d[day * 2 + 1];
+    const dayName = day ? '휴일' : '평일';
+    document.querySelectorAll('#hour-day button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.day === day)));
+
+    const box = $('#hour-chart');
+    const W = Math.max(300, box.clientWidth), H = 230, narrow = W < 520;
+    const m = { t: 14, r: 14, b: 28, l: 52 };
+    const x = d3.scaleLinear().domain([0, 19]).range([m.l + 8, W - m.r - 4]);
+    const y = d3.scaleLinear().domain([0, d3.max(on.concat(off))]).nice(4).range([H - m.b, m.t]);
+    const ticks = y.ticks(4);
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('tabindex', 0).attr('role', 'img');
+    const pOn = argmax(on), pOff = argmax(off);
+    svg.attr('aria-label', s.label + ' ' + dayName + ' 시간대별 승하차 인원 선 그래프. 가장 많이 타는 때는 ' + hourName(pOn) + ', 가장 많이 내리는 때는 ' + hourName(pOff) + '.');
+    svg.append('g').selectAll('line').data(ticks).join('line').attr('class', 'grid')
+      .attr('x1', m.l).attr('x2', W - m.r).attr('y1', (v) => y(v)).attr('y2', (v) => y(v));
+    svg.append('g').selectAll('text').data(ticks).join('text').attr('class', 'ax')
+      .attr('x', m.l - 8).attr('y', (v) => y(v)).attr('dy', '0.32em').attr('text-anchor', 'end').text((v) => nf.format(v));
+    const xt = narrow ? [1, 7, 13, 19] : [1, 4, 7, 10, 13, 16, 19];
+    svg.append('g').selectAll('text').data(xt).join('text').attr('class', 'ax')
+      .attr('x', (i) => x(i)).attr('y', H - 8).attr('text-anchor', 'middle').text((i) => (i === 19 ? '24시~' : (i + 5) + '시'));
+    const ln = d3.line().curve(d3.curveMonotoneX).x((v, i) => x(i)).y((v) => y(v));
+    [[off, 'var(--ink)', 2.5], [on, 'var(--line-stroke)', 3]].forEach(([a, c, w]) => {
+      svg.append('path').attr('d', ln(a)).attr('fill', 'none').style('stroke', c).attr('stroke-width', w)
+        .attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round');
+    });
+    [[off, pOff, 'var(--ink)'], [on, pOn, 'var(--line-stroke)']].forEach(([a, p, c]) => {
+      svg.append('circle').attr('cx', x(p)).attr('cy', y(a[p])).attr('r', 4.5).style('fill', 'var(--paper)').style('stroke', c).attr('stroke-width', 2);
+    });
+    const guide = svg.append('line').attr('class', 'hour-guide').attr('y1', m.t).attr('y2', H - m.b).style('display', 'none');
+    const rings = [[off, 'var(--ink)'], [on, 'var(--line-stroke)']].map(([a, c]) => svg.append('circle').attr('r', 5.5)
+      .style('fill', c).style('stroke', 'var(--paper)').attr('stroke-width', 2).style('display', 'none'));
+    const read = $('#hour-read');
+    const idle = '시간대를 가리키거나 누르면 그 시간의 인원이 나옵니다.';
+    function show(i) {
+      if (i == null) { hourSel = null; guide.style('display', 'none'); rings.forEach((r) => r.style('display', 'none')); read.textContent = idle; return; }
+      hourSel = i;
+      guide.style('display', null).attr('x1', x(i)).attr('x2', x(i));
+      [off[i], on[i]].forEach((v, k) => rings[k].style('display', null).attr('cx', x(i)).attr('cy', y(v)));
+      read.replaceChildren(el('b', '', hourName(i)), document.createTextNode(' 탄 사람 ' + nf.format(on[i]) + '명, 내린 사람 ' + nf.format(off[i]) + '명'));
+    }
+    const near = (ev) => { const r = svg.node().getBoundingClientRect(); const px = (ev.clientX - r.left) * (W / r.width); return Math.max(0, Math.min(19, Math.round(x.invert(px)))); };
+    svg.on('pointermove pointerdown', (ev) => show(near(ev)))
+      .on('pointerleave', (ev) => { if (ev.pointerType !== 'touch') show(null); })
+      .on('keydown', (ev) => {
+        const k = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
+        if (k) { ev.preventDefault(); show(Math.max(0, Math.min(19, (hourSel == null ? (k > 0 ? -1 : 20) : hourSel) + k))); }
+        else if (ev.key === 'Escape') show(null);
+      })
+      .on('blur', () => show(null));
+    box.replaceChildren(svg.node());
+    show(null);
+
+    const sum = $('#hour-sum');
+    sum.replaceChildren();
+    const t = (x2) => sum.append(document.createTextNode(x2));
+    t(dayName + '에는 ');
+    if (pOn === pOff) { sum.append(el('b', '', hourName(pOn))); t('에 가장 많이 타고 내립니다. '); }
+    else {
+      sum.append(el('b', '', hourName(pOff))); t('에 가장 많이 내리고(' + nf.format(off[pOff]) + '명), ');
+      sum.append(el('b', '', hourName(pOn))); t('에 가장 많이 탑니다(' + nf.format(on[pOn]) + '명). ');
+    }
+    t('‘06시 이전’은 첫차부터 6시까지, ‘24시 이후’는 자정 뒤 막차까지입니다.');
+
+    $('#hour-table caption').textContent = s.label + ' ' + dayName + ' 시간대별 하루 평균 승하차 인원';
+    $('#hour-table tbody').replaceChildren(...on.map((v, i) => {
+      const tr = el('tr'); const th = el('th', '', hourName(i)); th.scope = 'row';
+      tr.append(th, el('td', '', nf.format(v) + '명'), el('td', '', nf.format(off[i]) + '명'));
+      return tr;
+    }));
+  }
+
+  document.querySelectorAll('#hour-day button').forEach((b) => b.addEventListener('click', () => { stState.day = +b.dataset.day; drawHourly(cur()); }));
+
   /* ---------- home ---------- */
   // 메인 화면: 두 지역의 가장 붐빈 역, 노선별 합계, 많이 이용한 역 10곳. 고르면 주소가 #역코드로 바뀌며 역 화면으로 간다.
   fill('capCount', String(inRegion('capital').length));
@@ -1189,7 +1286,7 @@
     if (Math.abs(window.innerWidth - lastW) < 4) return;
     lastW = window.innerWidth;
     clearTimeout(rt);
-    rt = setTimeout(() => { if (root.dataset.view === 'station') { drawMonths(cur(), ...hiLo(cur())); drawTop(cur()); } }, 150);
+    rt = setTimeout(() => { if (root.dataset.view === 'station') { drawMonths(cur(), ...hiLo(cur())); drawTop(cur()); drawHourly(cur()); } }, 150);
   });
   function hiLo(s) {
     const known = s.months.map((v, i) => ({ m: i + 1, v })).filter((p) => p.v != null);
