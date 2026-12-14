@@ -56,6 +56,7 @@ html.theme-fade *, html.theme-fade *::before {
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body, button, a, input, summary, label, li, svg, [role="button"], [tabindex] { -webkit-tap-highlight-color: rgba(0, 0, 0, 0) !important; -webkit-touch-callout: none; }
 /* 눌렀을 때 파란 네모가 번쩍이거나 버튼 글자가 파랗게 선택되는 것을 막는다(키보드 초점 표시는 그대로) */
 button, a, summary, [role="button"], .chart svg { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
 input { -webkit-user-select: text; user-select: text; }
