@@ -112,6 +112,20 @@
         <p class="st-summary" id="st-summary"></p>
         <p class="st-note" id="st-note" hidden></p>
         <div class="chart" id="month-chart"></div>
+        <div class="compare" id="compare">
+          <div class="compare-now" id="compare-now" aria-live="polite" hidden></div>
+          <div class="compare-bar">
+            <button type="button" class="compare-open" id="compare-open" aria-expanded="false" aria-controls="compare-pick">다른 역과 견주기</button>
+            <button type="button" class="compare-off" id="compare-off" hidden>견주기 끝내기</button>
+          </div>
+          <div class="compare-pick" id="compare-pick" hidden>
+            <label class="search">
+              <span class="search-label">견줄 역 이름</span>
+              <input id="compare-q" type="search" placeholder="예: 서면, 잠실" autocomplete="off">
+            </label>
+            <ul class="results" id="compare-results"></ul>
+          </div>
+        </div>
         <details class="month-table">
           <summary><span class="open-no">표로 보기</span><span class="open-yes">표 접기</span></summary>
           <table id="month-table">

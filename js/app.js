@@ -557,6 +557,8 @@
     if (noData.length) nt((note.childNodes.length ? ' ' : '') + '역명판에 테두리만 있는 갈아타기 노선(' + noData.join('·') + ')은 이 사이트에 승하차 자료가 없어 누를 수 없습니다.');
     note.hidden = !note.childNodes.length;
 
+    if (stState.cmp === s.code) stState.cmp = null;
+    renderCompare(s);
     drawMonths(s, hi, lo, user && changed ? 'all' : null);
     renderTop(s, same, user && changed ? (lineChanged ? 'all' : 'hl') : null);
   }
@@ -567,7 +569,8 @@
     const narrow = W < 520;
     // 선 끝 이름표 자리: 가장 긴 역 이름(디지털미디어시티 등)도 잘리지 않게 글자 수만큼 넓힌다 (13px 한글 ≈ 13.5px)
     const longest = d3.max(series, (s) => s.label.length) || 0;
-    const m = { t: 26, r: o.endLabel && !narrow ? Math.max(96, Math.ceil(24 + longest * 13.5)) : 14, b: 28, l: 46 };
+    const endLbl = o.endLabel || !!o.pair;
+    const m = { t: 26, r: endLbl && !narrow ? Math.max(96, Math.ceil(24 + longest * 13.5)) : 14, b: 28, l: 46 };
     const MS = d3.range(1, 13);
     const x = d3.scalePoint().domain(MS).range([m.l + 8, W - m.r]);
     const all = series.flatMap((s) => s.months.filter((v) => v != null));
@@ -589,17 +592,21 @@
     const multi = series.length > 1;
     ordered.forEach((s) => {
       const on = s.key === sel;
+      // 견주는 역은 자기 호선 색의 점선으로 그려, 같은 호선끼리여도 두 선이 구분된다
+      const pair = !on && s.key === o.pair;
+      const ink = on ? 'var(--line-stroke)' : 'var(--pair-stroke)';
       const end = pts(s).filter((p) => p.v != null).pop();
-      svg.append('path').attr('class', on ? 'series on' : 'series').attr('d', line(pts(s))).attr('fill', 'none')
+      svg.append('path').attr('class', on ? 'series on' : pair ? 'series pair' : 'series').attr('d', line(pts(s))).attr('fill', 'none')
         .attr('data-key', s.key).attr('data-label', s.label)
-        .attr('data-end', end && !narrow && o.endLabel ? x(end.m) + ',' + y(end.v) : null)
-        .style('stroke', on ? 'var(--line-stroke)' : 'var(--muted-line)')
-        .attr('stroke-width', on ? 3 : 1.5).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round');
-      if (on) {
+        .attr('data-end', end && !narrow && endLbl ? x(end.m) + ',' + y(end.v) : null)
+        .style('stroke', on || pair ? ink : 'var(--muted-line)')
+        .attr('stroke-width', on ? 3 : pair ? 2.5 : 1.5).attr('stroke-dasharray', pair ? '7 5' : null)
+        .attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round');
+      if (on || pair) {
         svg.append('g').attr('class', 'dots').attr('data-key', s.key).selectAll('circle').data(pts(s).filter((p) => p.v != null)).join('circle')
           .attr('class', 'fx on')
-          .attr('cx', (p) => x(p.m)).attr('cy', (p) => y(p.v)).attr('r', 3.5)
-          .style('fill', 'var(--paper)').style('stroke', 'var(--line-stroke)').attr('stroke-width', 2);
+          .attr('cx', (p) => x(p.m)).attr('cy', (p) => y(p.v)).attr('r', pair ? 3 : 3.5)
+          .style('fill', 'var(--paper)').style('stroke', ink).attr('stroke-width', 2);
       }
     });
 
@@ -610,10 +617,17 @@
           .attr('text-anchor', edge).text(narrow ? Math.round(d.v / 1e4) + '만' : ko(d.v));
       });
     }
-    if (o.endLabel && !narrow) {
-      const s = series.find((t) => t.key === sel);
-      const lastP = s && pts(s).filter((p) => p.v != null).pop();
-      if (lastP) svg.append('text').attr('class', 'lbl fx on').attr('data-key', s.key).attr('x', x(lastP.m) + 10).attr('y', y(lastP.v)).attr('dy', '0.32em').text(s.label);
+    if (endLbl && !narrow) {
+      // 두 선의 끝이 가까우면 이름표가 겹치지 않게 아래쪽 것을 조금 내린다
+      const ends = [sel, o.pair].filter(Boolean).map((k) => series.find((t) => t.key === k)).filter(Boolean)
+        .map((s) => ({ s, p: pts(s).filter((q) => q.v != null).pop() })).filter((e) => e.p);
+      ends.forEach((e) => { e.y = y(e.p.v); });
+      if (ends.length === 2 && Math.abs(ends[0].y - ends[1].y) < 16) {
+        const [lo, hi] = ends[0].y <= ends[1].y ? [ends[0], ends[1]] : [ends[1], ends[0]];
+        lo.y -= 8; hi.y += 8;
+      }
+      ends.forEach((e) => svg.append('text').attr('class', 'lbl fx on').attr('data-key', e.s.key)
+        .attr('x', x(e.p.m) + 10).attr('y', e.y).attr('dy', '0.32em').text(e.s.label));
     }
 
     // 점에 올라가면 그 점이 커지고, 위에 말풍선이 떠오르며 인원 수가 올라간다
@@ -683,7 +697,7 @@
     const step = x.step();
     svg.append('g').selectAll('rect').data(MS).join('rect')
       .attr('x', (d) => x(d) - step / 2).attr('width', step).attr('y', 0).attr('height', H)
-      .style('fill', 'transparent').style('cursor', multi ? 'pointer' : 'default')
+      .style('fill', 'transparent').style('cursor', multi && o.pick ? 'pointer' : 'default')
       .on('pointermove pointerdown', (ev, mo) => {
         const best = nearest(ev, mo);
         // 터치는 첫 번째 탭에 인원 수만 보여 주고, 같은 점을 한 번 더 누르면 그 역으로 옮긴다
@@ -767,24 +781,33 @@
   }
 
   // 그래프를 보기 어려운 사람을 위해 같은 숫자를 표로도 둔다 (접어 두고, 펼치면 보인다)
-  function fillMonthTable(s) {
+  function fillMonthTable(s, p) {
     const body = $('#month-table tbody');
+    const cell = (v) => (v == null ? '자료 없음' : nf.format(v) + '명');
     body.replaceChildren(...s.months.map((v, i) => {
       const tr = el('tr');
-      tr.append(el('th', '', (i + 1) + '월'), el('td', '', v == null ? '자료 없음' : nf.format(v) + '명'));
+      tr.append(el('th', '', (i + 1) + '월'), el('td', '', cell(v)));
+      if (p) tr.append(el('td', '', cell(p.months[i])));
       tr.firstChild.scope = 'row';
       return tr;
     }));
-    $('#month-table caption').textContent = s.label + ' 월별 승하차 인원';
+    const head = $('#month-table thead tr');
+    head.replaceChildren(...['달', s.label].concat(p ? [p.label] : []).map((x) => { const th = el('th', '', x); th.scope = 'col'; return th; }));
+    if (!p) head.children[1].textContent = '승하차 인원';
+    $('#month-table caption').textContent = (p ? s.label + '과 ' + p.label + '의 ' : s.label + ' ') + '월별 승하차 인원';
   }
 
   function drawMonths(s, hi, lo, anim) {
-    fillMonthTable(s);
-    monthLines($('#month-chart'), [{ key: s.code, label: s.label, months: s.months }], s.code, {
+    const p = pairOf(s);
+    fillMonthTable(s, p);
+    monthLines($('#month-chart'), [{ key: s.code, label: s.label, months: s.months }].concat(p ? [{ key: p.code, label: p.label, months: p.months }] : []), s.code, {
       anim,
       height: 240,
-      marks: [hi, lo].filter((d, i, a) => a.indexOf(d) === i),
-      aria: s.label + ' 월별 승하차 인원 선 그래프. 가장 많은 달은 ' + hi.m + '월, 가장 적은 달은 ' + lo.m + '월.'
+      pair: p ? p.code : null,
+      // 두 선을 견줄 때는 숫자 이름표를 빼서 선이 어수선해지지 않게 한다
+      marks: p ? [] : [hi, lo].filter((d, i, a) => a.indexOf(d) === i),
+      aria: p ? s.label + '과 ' + p.label + '의 월별 승하차 인원을 견주는 선 그래프. ' + s.label + '은 실선, ' + p.label + '은 점선.'
+        : s.label + ' 월별 승하차 인원 선 그래프. 가장 많은 달은 ' + hi.m + '월, 가장 적은 달은 ' + lo.m + '월.'
     });
   }
 
@@ -816,7 +839,7 @@
     raise(path);
     svg.querySelectorAll('[data-key="' + key + '"]').forEach((n) => { n.classList.add('peek'); raise(n); });
     const endAt = path.getAttribute('data-end');
-    if (endAt && !path.classList.contains('on')) {
+    if (endAt && !path.classList.contains('on') && !path.classList.contains('pair')) {
       const [ex, ey] = endAt.split(',').map(Number);
       const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
       t.setAttribute('class', 'lbl peek-lbl');
@@ -869,6 +892,92 @@
       row(s);
     }
   }
+
+  /* ---------- 두 역 견주기 ---------- */
+  // 월별 그래프에 다른 역의 선을 점선으로 겹쳐, 두 역이 달마다 어떻게 다른지 본다. 수도권과 부산 역도 견줄 수 있다.
+  function pairOf(s) {
+    const p = stState.cmp && byCode.get(stState.cmp);
+    return p && p !== s ? p : null;
+  }
+  const cmpOpen = $('#compare-open'), cmpOff = $('#compare-off'), cmpNow = $('#compare-now'),
+    cmpPick = $('#compare-pick'), cmpQ = $('#compare-q'), cmpRes = $('#compare-results');
+  function closeComparePick() {
+    cmpPick.hidden = true;
+    cmpOpen.setAttribute('aria-expanded', 'false');
+    cmpQ.value = '';
+    cmpRes.replaceChildren();
+  }
+  function setCompare(code) {
+    stState.cmp = code;
+    const s = cur();
+    renderCompare(s);
+    drawMonths(s, ...hiLo(s));
+  }
+  function renderCompare(s) {
+    const p = pairOf(s);
+    const host = $('#stations');
+    host.style.setProperty('--pair-line', LINE_COLOR[(p || s).line]);
+    host.style.setProperty('--pair-stroke-light', LINE_STROKE[(p || s).line]);
+    cmpNow.replaceChildren();
+    cmpNow.hidden = !p;
+    cmpOff.hidden = !p;
+    cmpOpen.textContent = p ? '견줄 역 바꾸기' : '다른 역과 견주기';
+    if (!p) return;
+    const [h1] = hiLo(s), [h2] = hiLo(p);
+    const cross = s.region !== p.region;
+    const nm = (x) => withYeok(x.label) + '(' + (cross ? REGION_NAME[x.region] + ' ' : '') + lineLocal(x.line) + ')';
+    const big = s.sum >= p.sum ? s : p, small = big === s ? p : s;
+    const ratio = big.sum / small.sum;
+    let t = '한 해 승하차 인원은 ' + nm(s) + ' ' + ko(s.sum) + ' 명, ' + nm(p) + ' ' + ko(p.sum) + ' 명입니다. ';
+    t += ratio < 1.05 ? '두 역의 인원은 거의 같습니다. '
+      : withYeok(big.label) + josa(withYeok(big.label), '이', '가') + ' 약 ' + ratio.toFixed(1) + '배 많습니다. ';
+    t += h1.m === h2.m ? '두 역 모두 ' + h1.m + '월이 가장 붐볐습니다.'
+      : '가장 붐빈 달은 ' + withYeok(s.label) + josa(withYeok(s.label), '이', '가') + ' ' + h1.m + '월, ' + withYeok(p.label) + josa(withYeok(p.label), '이', '가') + ' ' + h2.m + '월입니다.';
+    if (cross) t += ' 부산은 1회용 승차권으로 탄 사람도 센 값이라 수도권 숫자와 세는 방법이 조금 다릅니다.';
+    // 좁은 화면에서는 그래프 끝에 이름이 안 붙어서, 어느 선이 어느 역인지 범례로 알려 준다
+    const key = el('ul', 'compare-key');
+    [[s, ''], [p, 'pair']].forEach(([x, c]) => { const li = el('li', c); li.append(el('span', 'sw'), document.createTextNode(withYeok(x.label) + ' ' + (c ? '점선' : '실선'))); key.append(li); });
+    cmpNow.append(key, el('p', '', t));
+  }
+  function renderCompareResults() {
+    cmpRes.replaceChildren();
+    const q = cmpQ.value.trim();
+    if (!q) return;
+    const here = cur();
+    const list = searchListed(q).filter((x) => x.code !== here.code);
+    if (!list.length) { cmpRes.append(el('li', 'more', '‘' + q + '’에 맞는 역이 없습니다. 이름을 다시 확인해 보세요.')); return; }
+    const LIMIT = window.innerWidth < 680 ? 8 : 12;
+    list.slice(0, LIMIT).forEach((x) => {
+      const li = el('li');
+      const b = el('button');
+      b.type = 'button';
+      const dot = el('i');
+      dot.style.setProperty('--c', LINE_COLOR[x.line]);
+      b.append(dot, document.createTextNode(x.label), el('small', 'where', REGION_NAME[x.region] + ' ' + lineLocal(x.line)));
+      b.setAttribute('aria-label', REGION_NAME[x.region] + ' ' + lineName(x.line) + ' ' + x.label + '과 견주기');
+      b.addEventListener('click', () => { setCompare(x.code); closeComparePick(); cmpOpen.focus(); });
+      li.append(b);
+      cmpRes.append(li);
+    });
+    if (list.length > LIMIT) cmpRes.append(el('li', 'more', '외 ' + (list.length - LIMIT) + '개 역. 이름을 더 적어 보세요.'));
+  }
+  cmpOpen.addEventListener('click', () => {
+    const show = cmpPick.hidden;
+    if (!show) { closeComparePick(); return; }
+    cmpPick.hidden = false;
+    cmpOpen.setAttribute('aria-expanded', 'true');
+    cmpQ.focus();
+  });
+  cmpOff.addEventListener('click', () => { setCompare(null); closeComparePick(); cmpOpen.focus(); });
+  let cmpTimer = null;
+  cmpQ.addEventListener('input', () => { clearTimeout(cmpTimer); cmpTimer = setTimeout(renderCompareResults, 120); });
+  cmpQ.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') { closeComparePick(); cmpOpen.focus(); }
+    if (ev.key === 'Enter') {
+      const first = searchListed(cmpQ.value).find((x) => x.code !== cur().code);
+      if (first) { setCompare(first.code); closeComparePick(); cmpOpen.focus(); }
+    }
+  });
 
   /* ---------- home ---------- */
   // 메인 화면: 두 지역의 가장 붐빈 역, 노선별 합계, 많이 이용한 역 10곳. 고르면 주소가 #역코드로 바뀌며 역 화면으로 간다.
@@ -986,13 +1095,15 @@
 
   // 메인 화면 검색: 두 지역을 함께 찾는다
   const hq = $('#home-q');
-  const homeMatches = () => {
-    const toks = hq.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const homeMatches = () => searchListed(hq.value);
+  // 두 지역 모두에서 이름·노선으로 찾는다. 메인 검색과 견주기 검색이 함께 쓴다.
+  function searchListed(text) {
+    const toks = text.trim().toLowerCase().split(/\s+/).filter(Boolean);
     if (!toks.length) return [];
     return groupSame(listed.filter((s) => toks.every((t) => (s.name + ' ' + lineName(s.line)).toLowerCase().includes(t)))
       .map((s, i) => ({ s, i, r: toks.some((t) => baseName(s.label).toLowerCase() === t) ? 0 : baseName(s.label).toLowerCase().startsWith(toks[0]) ? 1 : 2 }))
       .sort((a, b) => a.r - b.r || a.i - b.i).map((x) => x.s));
-  };
+  }
   function renderHomeResults() {
     const ul = $('#home-results');
     ul.replaceChildren();
@@ -1041,6 +1152,7 @@
     const was = root.dataset.view;
     root.dataset.view = c ? 'station' : 'home';
     if (!c) {
+      stState.cmp = null;
       document.title = HOME_TITLE;
       // 부산 역을 보다 돌아오면 휴대폰 메인도 부산을 보여 준다
       if (!first) showHomeRegion(stState.region);

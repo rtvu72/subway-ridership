@@ -47,8 +47,8 @@
 }
 
 /* 호선 색은 어두운 바탕에서 선이 묻히지 않게 조금 밝힌다 */
-#stations { --line-stroke: var(--line-stroke-light, var(--line)); }
-:root[data-theme="dark"] #stations { --line-stroke: color-mix(in srgb, var(--line) 72%, #ffffff); }
+#stations { --line-stroke: var(--line-stroke-light, var(--line)); --pair-stroke: var(--pair-stroke-light, var(--line)); }
+:root[data-theme="dark"] #stations { --line-stroke: color-mix(in srgb, var(--line) 72%, #ffffff); --pair-stroke: color-mix(in srgb, var(--pair-line, var(--line)) 72%, #ffffff); }
 
 /* 테마를 바꿀 때만 잠깐 색을 부드럽게 넘긴다 */
 html.theme-fade *, html.theme-fade *::before {
@@ -412,6 +412,25 @@ button.nb:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; 
 .back-home:hover { color: var(--ink); }
 .home-intro p { margin: 0; max-width: 40em; color: var(--ink-2); }
 .home-intro .search { display: block; max-width: 420px; }
+/* 두 역 견주기: 그래프 바로 아래에 두고, 평소에는 버튼 하나만 보인다 */
+.compare { margin-top: 6px; max-width: 46em; }
+.compare-bar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+.compare-open, .compare-off {
+  min-height: 44px; padding: 0 2px; border: 0; background: transparent; font: inherit; font-size: 15px;
+  color: var(--ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--ink-2); cursor: pointer;
+}
+.compare-off { color: var(--ink-2); }
+.compare-open:hover, .compare-off:hover { text-decoration-color: currentColor; }
+.compare-now { margin: 12px 0 2px; font-size: 15px; line-height: 1.65; color: var(--ink); }
+.compare-now p { margin: 8px 0 0; }
+.compare-key { display: flex; flex-wrap: wrap; gap: 4px 20px; list-style: none; margin: 0; padding: 0; font-size: 14px; color: var(--ink-2); }
+.compare-key li { display: flex; align-items: center; gap: 8px; }
+.compare-key .sw { width: 28px; height: 0; border-top: 3px solid var(--line-stroke); }
+.compare-key .pair .sw { border-top: 2.5px dashed var(--pair-stroke); }
+.compare-pick { margin: 2px 0 10px; max-width: 420px; }
+.compare-pick .search-label { margin-top: 4px; }
+.results small.where { margin-left: 2px; }
+
 /* 메인은 제목을 한 줄 전체 폭으로 두어 세 줄로 꺾이지 않게 한다 */
 #home .block-head { grid-template-columns: 1fr; gap: 14px; }
 #home .block-head h1 { max-width: 22em; }
