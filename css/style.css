@@ -642,7 +642,6 @@ main:focus { outline: none; }
   padding-top: 26px;
   border-radius: 0;
 }
-:root[data-theme="dark"] .sign { background: color-mix(in srgb, var(--line-bg, var(--line)) 10%, var(--paper)); }
 .sign-name { font-weight: 800; letter-spacing: 0; }
 .sign-band { min-height: 60px; }
 
@@ -683,3 +682,101 @@ button.tap, summary.tap, .tr.tap { animation: tapBtn .32s cubic-bezier(.2, .7, .
 .top-list button.tap, .home-rank button.tap, .rails button.tap, .month-table summary.tap { animation: tapRow .4s ease-out; }
 .home-sign.tap { animation: tapCard .32s cubic-bezier(.2, .7, .3, 1); }
 button.nb.tap { animation: tapRow .4s ease-out; }
+
+/* ===== 역명판: 노선 선택 버튼과 같은 결의 유리판. 노선 색이 판 전체에 고르게 비치고, 얇은 노선 색 테두리와 그림자를 두른다 ===== */
+.sign {
+  --c: var(--line-bg, var(--line));
+  background: color-mix(in srgb, var(--c) 20%, rgba(255, 255, 255, .26));
+  color: color-mix(in srgb, var(--c) 40%, var(--ink));
+  --ink-2: color-mix(in srgb, var(--c) 40%, var(--ink));
+  -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, rgba(255, 255, 255, .6)), inset 0 1px 0 var(--g-edge), 0 8px 20px -10px color-mix(in srgb, var(--c) 60%, transparent);
+}
+:root[data-theme="dark"] .sign {
+  background: color-mix(in srgb, var(--c) 26%, rgba(255, 255, 255, .04));
+  color: color-mix(in srgb, var(--c) 38%, #fff);
+  --ink-2: color-mix(in srgb, var(--c) 38%, #fff);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 60%, rgba(255, 255, 255, .2)), inset 0 1px 0 var(--g-edge), 0 8px 20px -10px rgba(0, 0, 0, .6);
+}
+.sign::before, .sign::after { content: none; }
+.sign .badge { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 3px 8px -3px color-mix(in srgb, var(--c) 70%, #000); }
+.sign .tr { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 2px 6px -2px color-mix(in srgb, var(--c) 70%, #000); }
+.sign span.tr { box-shadow: inset 0 0 0 1.5px var(--c); color: var(--ink-2); }
+/* 아래 앞뒤 역 띠는 노선 색 그대로 두고, 판과 만나는 선만 밝게 */
+.sign .sign-band { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38); }
+
+/* ===== 버튼과 입력칸을 글라스로: 흐린 색 번짐 위에 반투명 유리를 얹는다 ===== */
+:root {
+  --g-fill: rgba(255, 255, 255, .26);
+  --g-fill-hover: rgba(255, 255, 255, .5);
+  --g-edge: rgba(255, 255, 255, .85);
+  --g-shade: 0 1px 2px rgba(23, 28, 31, .10), 0 6px 16px -6px rgba(23, 28, 31, .16);
+  --g-blur: blur(12px) saturate(1.5);
+}
+:root[data-theme="dark"] {
+  --g-fill: rgba(255, 255, 255, .04);
+  --g-fill-hover: rgba(255, 255, 255, .1);
+  --g-edge: rgba(255, 255, 255, .20);
+  --g-shade: 0 1px 2px rgba(0, 0, 0, .35), 0 6px 16px -6px rgba(0, 0, 0, .5);
+}
+/* 유리 뒤에 비치는 번짐: 화면에 고정된 흐린 색 덩어리 */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(circle at 8% 12%, rgba(0, 168, 77, .11) 0 140px, transparent 360px),
+    radial-gradient(circle at 92% 30%, rgba(0, 82, 164, .09) 0 160px, transparent 380px),
+    radial-gradient(circle at 20% 88%, rgba(239, 124, 28, .10) 0 150px, transparent 360px),
+    radial-gradient(circle at 86% 92%, rgba(153, 108, 172, .09) 0 130px, transparent 340px);
+}
+:root[data-theme="dark"] body::before {
+  background:
+    radial-gradient(circle at 8% 12%, rgba(0, 168, 77, .14) 0 140px, transparent 360px),
+    radial-gradient(circle at 92% 30%, rgba(0, 120, 220, .14) 0 160px, transparent 380px),
+    radial-gradient(circle at 20% 88%, rgba(239, 124, 28, .14) 0 150px, transparent 360px),
+    radial-gradient(circle at 86% 92%, rgba(153, 108, 172, .14) 0 130px, transparent 340px);
+}
+
+.theme-btn, .results button, .line-btn.all, .region-switch, .search input {
+  background: var(--g-fill);
+  -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
+  box-shadow: inset 0 1px 0 var(--g-edge), var(--g-shade);
+  transition: background-color .2s, border-color .2s;
+}
+.theme-btn, .results button, .line-btn.all { border-color: var(--g-edge); }
+.region-switch { border: 1px solid var(--g-edge); }
+.theme-btn:hover, .results button:hover, .line-btn.all:hover { background: var(--g-fill-hover); border-color: var(--g-edge); }
+.search input { border-color: var(--field-line); box-shadow: inset 0 1px 0 var(--g-edge); }
+.search input:focus { background: var(--g-fill-hover); }
+.results button[aria-pressed="true"] { background: var(--g-fill-hover); border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink), var(--g-shade); }
+.line-btn.all[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--wall), 0 0 0 5px var(--ink); }
+.region-btn[aria-pressed="true"] { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 2px 8px -2px rgba(23, 28, 31, .35); }
+
+/* 노선 선택 버튼: 노선 색을 옅게 비치는 유리 알약. 눌러 고른 노선은 색이 꽉 찬다 */
+.line-btn:not(.all) {
+  background: color-mix(in srgb, var(--c) 20%, rgba(255, 255, 255, .26));
+  background-image: none;
+  color: color-mix(in srgb, var(--c) 40%, var(--ink));
+  border: 1px solid color-mix(in srgb, var(--c) 55%, rgba(255, 255, 255, .6));
+  -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
+  box-shadow: inset 0 1px 0 var(--g-edge), 0 4px 10px -5px color-mix(in srgb, var(--c) 60%, transparent);
+  transition: background-color .2s, color .2s;
+}
+:root[data-theme="dark"] .line-btn:not(.all):not([aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--c) 26%, rgba(255, 255, 255, .04));
+  color: color-mix(in srgb, var(--c) 38%, #fff);
+  border-color: color-mix(in srgb, var(--c) 60%, rgba(255, 255, 255, .2));
+  box-shadow: inset 0 1px 0 var(--g-edge), 0 4px 10px -5px rgba(0, 0, 0, .6);
+}
+.line-btn:not(.all):hover { background: color-mix(in srgb, var(--c) 32%, rgba(255, 255, 255, .3)); }
+:root[data-theme="dark"] .line-btn:not(.all):not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--c) 36%, rgba(255, 255, 255, .06)); }
+.line-btn:not(.all)[aria-pressed="true"] {
+  background: var(--c); color: var(--fg, #fff); border-color: var(--c);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 0 0 3px var(--wall), 0 0 0 5px var(--ink);
+}
+
+/* 역명판 안의 갈아타기 칩과 앞뒤 역 버튼도 같은 결로 */
+.sign .tr { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 2px 6px -2px color-mix(in srgb, var(--c) 70%, #000); }
+.sign span.tr { box-shadow: inset 0 0 0 1.5px var(--c); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --g-fill: var(--paper); --g-fill-hover: var(--paper); }
+}
