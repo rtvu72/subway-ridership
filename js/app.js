@@ -4,18 +4,18 @@
   // 서울 도시철도 노선 안내에 쓰이는 호선 색
   const LINE_COLOR = {
     1: '#0052a4', 2: '#00a84d', 3: '#ef7c1c', 4: '#00a5de', 5: '#996cac', 6: '#cd7c2f', 7: '#747f00', 8: '#e6186c', 9: '#bdb092',
-    GJ: '#77c4a3', SB: '#f5a200', GC: '#0c8e72', GG: '#003da5', AR: '#0090d2', UI: '#b0ce18', SL: '#6789ca', WS: '#8fc31f', I1: '#7ca8d5', I2: '#ed8b00', SD: '#d4003b', EV: '#56ad2d', UJ: '#fd8100',
+    GJ: '#77c4a3', SB: '#f5a200', GC: '#0c8e72', GG: '#003da5', AR: '#0090d2', UI: '#b0ce18', SL: '#6789ca', WS: '#8fc31f', I1: '#7ca8d5', I2: '#ed8b00', SD: '#d4003b', EV: '#56ad2d', UJ: '#fd8100', GP: '#a17800',
     // 부산 도시철도 노선 안내 색
-    B1: '#f06a00', B2: '#81bf48', B3: '#bb8c00', B4: '#217dcb', DH: '#0054a6'
+    B1: '#f06a00', B2: '#81bf48', B3: '#bb8c00', B4: '#217dcb', DH: '#0054a6', BG: '#8652a1'
   };
   // 숫자 호선 다음에 광역·경전철 노선을 이 순서로 둔다
-  const LINE_ORDER = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'GJ', 'SB', 'GC', 'GG', 'AR', 'UI', 'SL', 'WS', 'I1', 'I2', 'SD', 'EV', 'UJ', 'B1', 'B2', 'B3', 'B4', 'DH'];
+  const LINE_ORDER = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'GJ', 'SB', 'GC', 'GG', 'AR', 'UI', 'SL', 'WS', 'I1', 'I2', 'SD', 'EV', 'UJ', 'GP', 'B1', 'B2', 'B3', 'B4', 'DH', 'BG'];
   const LINE_NAME = {
-    GJ: '경의중앙선', SB: '수인분당선', GC: '경춘선', GG: '경강선', AR: '공항철도', UI: '우이신설선', SL: '신림선', WS: '서해선', I1: '인천 1호선', I2: '인천 2호선', SD: '신분당선', EV: '용인 에버라인', UJ: '의정부경전철',
-    B1: '부산 1호선', B2: '부산 2호선', B3: '부산 3호선', B4: '부산 4호선', DH: '동해선'
+    GJ: '경의중앙선', SB: '수인분당선', GC: '경춘선', GG: '경강선', AR: '공항철도', UI: '우이신설선', SL: '신림선', WS: '서해선', I1: '인천 1호선', I2: '인천 2호선', SD: '신분당선', EV: '용인 에버라인', UJ: '의정부경전철', GP: '김포골드라인',
+    B1: '부산 1호선', B2: '부산 2호선', B3: '부산 3호선', B4: '부산 4호선', DH: '동해선', BG: '부산김해경전철'
   };
   // 수도권과 부산은 이어지는 노선이 없어 따로 보여 준다. 순위와 역 수도 지역 안에서 센다.
-  const regionOf = (l) => (/^(B\d|DH)$/.test(l) ? 'busan' : 'capital');
+  const regionOf = (l) => (/^(B\d|DH|BG)$/.test(l) ? 'busan' : 'capital');
   const REGION_NAME = { capital: '수도권', busan: '부산' };
   // 숫자 호선(수도권 1~9호선, 부산 1~4호선)은 동그라미 안에 숫자만 쓴다
   const isNum = (l) => /^B?\d$/.test(l);
@@ -31,7 +31,7 @@
     KTX: ['KTX(KTX-이음 포함) 정차', 'KTX', '#1b4f9c'], ITX: ['ITX(새마을·마음·청춘) 정차', 'ITX', '#6b7780']
   };
   // 호선 버튼과 역명판 동그라미에 쓰는 짧은 이름
-  const SHORT = { SD: '신분당', EV: '에버라인', UJ: '의정부' };
+  const SHORT = { SD: '신분당', EV: '에버라인', UJ: '의정부', GP: '김포골드', BG: '김해' };
   const lineShort = (l) => (SHORT[l] ? SHORT[l] : /^I\d$/.test(l) ? '인천' + l[1] : /^B\d$/.test(l) ? l[1] : LINE_NAME[l] ? LINE_NAME[l].replace(/선$/, '') : l);
   // 호선 색 위 글자는 흰색과 짙은 색 중 대비가 더 큰 쪽을 쓴다 (WCAG 상대 휘도 기준)
   const INK = '#1e2a30';
@@ -74,6 +74,8 @@
     year: +d.month.slice(0, 4), m: +d.month.slice(5, 7), v: +d.riders
   }));
 
+  // 원자료 오류로 숫자를 뺀 달(역 코드 → 달 목록). 값이 비어 있어도 ‘자료 없음’과 구별해 알려 준다.
+  const EXCLUDED = window.EXCLUDED_MONTHS || {};
   const nf = new Intl.NumberFormat('ko-KR');
   const $ = (s) => document.querySelector(s);
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -253,7 +255,7 @@
     ['capital', '지하철 1~9호선', lineNos.filter((l) => /^\d$/.test(l))],
     ['capital', '광역철도·경전철', lineNos.filter((l) => regionOf(l) === 'capital' && !/^\d$/.test(l))],
     ['busan', '지하철 1~4호선', lineNos.filter((l) => /^B\d$/.test(l))],
-    ['busan', '광역철도', lineNos.filter((l) => l === 'DH')]
+    ['busan', '광역철도·경전철', lineNos.filter((l) => l === 'DH' || l === 'BG')]
   ];
   const rows = groups.map(([region, title, list], gi) => {
     const g = el('div', 'line-group');
@@ -550,7 +552,9 @@
     if (known.length < 12) {
       const first = known[0].m;
       // 중간에 빈 달 없이 늦게부터 있으면 그해에 문을 연 역이다
-      if (first > 1 && known.length === 13 - first) t(' ' + first + '월부터 숫자가 있습니다. 그 전에는 이 역이 문을 열지 않았습니다.');
+      const out = EXCLUDED[s.code] || [];
+      if (out.length) t(' ' + out.map((m) => m + '월').join('·') + '은 원자료에 잘못된 숫자가 들어 있어 뺐습니다. 그래서 위 승하차 인원과 순위에는 그 달이 들어 있지 않습니다.');
+      else if (first > 1 && known.length === 13 - first) t(' ' + first + '월부터 숫자가 있습니다. 그 전에는 이 역이 문을 열지 않았습니다.');
       else t(' 비어 있는 달은 원자료에 값이 없는 달입니다.');
     }
     // 환승역 숫자를 읽는 법은 핵심 숫자를 가리지 않게 요약 아래 작은 줄에 따로 둔다
@@ -811,11 +815,11 @@
   // 그래프를 보기 어려운 사람을 위해 같은 숫자를 표로도 둔다 (접어 두고, 펼치면 보인다)
   function fillMonthTable(s, p) {
     const body = $('#month-table tbody');
-    const cell = (v) => (v == null ? '자료 없음' : nf.format(v) + '명');
+    const cell = (v, st, i) => (v != null ? nf.format(v) + '명' : (EXCLUDED[st.code] || []).includes(i + 1) ? '원자료 오류로 제외' : '자료 없음');
     body.replaceChildren(...s.months.map((v, i) => {
       const tr = el('tr');
-      tr.append(el('th', '', (i + 1) + '월'), el('td', '', cell(v)));
-      if (p) tr.append(el('td', '', cell(p.months[i])));
+      tr.append(el('th', '', (i + 1) + '월'), el('td', '', cell(v, s, i)));
+      if (p) tr.append(el('td', '', cell(p.months[i], p, i)));
       tr.firstChild.scope = 'row';
       return tr;
     }));
