@@ -27,6 +27,11 @@ def surface(h):  # app.js의 surfaceOf와 같은 규칙: 흰 글자 대비 4.5:1
 fg = lambda c: '#ffffff' if contrast(c, '#ffffff') >= contrast(c, INK) else INK
 
 def font(size, weight='Bold'):
+    # 윈도우가 아니면 환경 변수 NOTO_KR_DIR에 @expo-google-fonts/noto-sans-kr의 글꼴 폴더(500Medium·700Bold가 들어 있는 곳)를 준다
+    d = os.environ.get('NOTO_KR_DIR')
+    if d:
+        n = {'Medium': '500Medium', 'Bold': '700Bold'}[weight]
+        return ImageFont.truetype('%s/%s/NotoSansKR_%s.ttf' % (d, n, n), size)
     f = ImageFont.truetype(FONT, size); f.set_variation_by_name(weight); return f
 
 S = 2  # 2배로 그려 줄여서 가장자리를 부드럽게
@@ -36,7 +41,7 @@ def T(x, y, s, f, fill, anchor='la'): d.text((x * S, y * S), s, font=f, fill=fil
 
 T(70, 62, '어느 역에서 가장', font(78 * S), INK)
 T(70, 156, '많이 타고 내렸을까', font(78 * S), INK)
-T(70, 272, '수도권 639개 역과 부산 135개 역, 2025년 월별 승하차 인원', font(30 * S, 'Medium'), INK2)
+T(70, 272, '수도권 758개 역과 부산 149개 역, 2025년 월별 승하차 인원', font(30 * S, 'Medium'), INK2)
 
 def sign(x, line, num, name, en, total):
     y0, w, h = 330, 520, 276
