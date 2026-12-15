@@ -693,23 +693,16 @@
       // 가장자리에서는 말풍선이 그래프 밖으로 나가지 않게 한쪽으로 붙인다
       bubble.dataset.edge = cx < 70 ? 'start' : cx > W - 70 ? 'end' : '';
       if (first) replay(bubble, 'in');
-      count(first ? best.v * 0.6 : shown, best.v);
+      // 말풍선 숫자는 세어 올라가지 않고 처음부터 실제 값을 보여 준다(중간 값을 실제 인원으로 읽지 않게)
+      setTipValue(best.v);
       said.textContent = bTop.textContent + ' ' + nf.format(best.v) + '명';
       kb = { s: best.s, mo };
     }
 
-    function count(from, to) {
+    function setTipValue(v) {
       cancelAnimationFrame(raf);
-      if (REDUCE) { shown = to; bVal.textContent = nf.format(to) + '명'; return; }
-      bVal.textContent = nf.format(Math.round(from)) + '명';
-      const t0 = performance.now();
-      const tick = (now) => {
-        const k = Math.min(1, Math.max(0, now - t0) / 420);
-        shown = from + (to - from) * (1 - Math.pow(1 - k, 3));
-        bVal.textContent = nf.format(Math.round(shown)) + '명';
-        if (k < 1) raf = requestAnimationFrame(tick);
-      };
-      raf = requestAnimationFrame(tick);
+      shown = v;
+      bVal.textContent = nf.format(v) + '명';
     }
 
     function hide() {
