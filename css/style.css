@@ -907,7 +907,7 @@ body::before {
 
 /* ===== 데스크톱 넓은 화면: 가운데에도 빛을 둔다 ===== */
 /* 휴대폰용 빛은 가장자리에 작게 있어서, 내용이 가운데 모이는 넓은 화면에선 판 뒤가 평평한 회색으로 보인다.
-   화면 크기(vmin)에 따라 커지는 빛을 가운데 쪽에 더한다. 진하기는 휴대폰용과 같거나 낮게 두어 글자 대비를 지킨다. */
+   화면 크기(vmin)에 따라 커지는 빛을 가운데 쪽에 더한다. 수도권 칸 뒤는 초록, 부산 칸 뒤는 주황, 아래쪽은 파랑. 유리판의 흰 층(.38)이 덮어도 보이도록 진하게 두되, 글자 대비 4.5:1은 지킨다. */
 @media (min-width: 900px) {
   body::before {
     background:
@@ -915,9 +915,9 @@ body::before {
       radial-gradient(circle at 96% 28%, rgba(0, 120, 220, .20) 0 120px, transparent 320px),
       radial-gradient(circle at 12% 66%, rgba(239, 124, 28, .20) 0 110px, transparent 300px),
       radial-gradient(circle at 90% 90%, rgba(153, 108, 172, .22) 0 110px, transparent 300px),
-      radial-gradient(circle at 34% 30%, rgba(0, 168, 77, .16) 0 12vmin, transparent 34vmin),
-      radial-gradient(circle at 70% 52%, rgba(0, 120, 220, .15) 0 12vmin, transparent 34vmin),
-      radial-gradient(circle at 40% 86%, rgba(239, 124, 28, .15) 0 10vmin, transparent 30vmin);
+      radial-gradient(circle at 30% 34%, rgba(0, 168, 77, .26) 0 14vmin, transparent 42vmin),
+      radial-gradient(circle at 72% 40%, rgba(239, 124, 28, .24) 0 14vmin, transparent 42vmin),
+      radial-gradient(circle at 52% 78%, rgba(0, 120, 220, .22) 0 14vmin, transparent 42vmin);
   }
   :root[data-theme="dark"] body::before {
     background:
@@ -925,8 +925,18 @@ body::before {
       radial-gradient(circle at 92% 30%, rgba(0, 120, 220, .14) 0 160px, transparent 380px),
       radial-gradient(circle at 20% 88%, rgba(239, 124, 28, .14) 0 150px, transparent 360px),
       radial-gradient(circle at 86% 92%, rgba(153, 108, 172, .14) 0 130px, transparent 340px),
-      radial-gradient(circle at 34% 30%, rgba(0, 168, 77, .12) 0 12vmin, transparent 36vmin),
-      radial-gradient(circle at 70% 52%, rgba(0, 120, 220, .12) 0 12vmin, transparent 36vmin),
-      radial-gradient(circle at 40% 86%, rgba(239, 124, 28, .11) 0 10vmin, transparent 32vmin);
+      radial-gradient(circle at 30% 34%, rgba(0, 168, 77, .20) 0 14vmin, transparent 42vmin),
+      radial-gradient(circle at 72% 40%, rgba(239, 124, 28, .18) 0 14vmin, transparent 42vmin),
+      radial-gradient(circle at 52% 78%, rgba(0, 120, 220, .17) 0 14vmin, transparent 42vmin);
   }
 }
+
+/* ===== 제목 줄 균형 ===== */
+/* 제목이 두 줄로 꺾일 때 한 줄에 몰리지 않고 비슷한 길이로 나뉘게 한다(한 줄이면 달라지는 것 없음) */
+h1, h2, h3 { text-wrap: balance; }
+/* 문단 마지막 줄에 한두 글자만 남는 것(고아 줄)을 줄인다 */
+p { text-wrap: pretty; }
+/* 데스크톱: 요약·안내 판이 역명판·그래프보다 40px 좁아 오른쪽 끝이 어긋나던 것을 같은 너비로 */
+.st-summary, .st-note, .hour-sum { max-width: none; }
+/* 홈 소개 문단(넓은 화면): 석 줄 안팎이라 마지막 줄에 낱말 하나만 남지 않게 줄 길이를 고르게 나눈다. 휴대폰에선 문단이 좁아져 빈자리가 생기므로 제외 */
+@media (min-width: 680px) { .home-intro p { text-wrap: balance; } }
