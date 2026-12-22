@@ -95,6 +95,9 @@
     return eok + '억' + (man ? '\u00a0' + nf.format(man) + '만' : '');
   }
 
+  // 5,738만 명 / 183명: 만 단위로 줄였을 때만 띄어 쓴다
+  const koN = (n) => ko(n) + (n < 1e4 ? '' : '\u00a0') + '명';
+
   /* ---------- theme ---------- */
   const themeBtn = $('#theme-btn');
   const root = document.documentElement;
@@ -195,6 +198,9 @@
 
   const fill = (k, v) => document.querySelectorAll('[data-k="' + k + '"]').forEach((n) => { n.textContent = v; });
 
+  // 자료를 읽었으니 불러오는 중 안내를 걷는다. 그래프가 실제 폭을 재서 그리므로, 그리기 전에 내용을 보이게 해야 한다.
+  delete root.dataset.load;
+
   /* ---------- stations ---------- */
   const byCode = new Map();
   raw.forEach((r) => {
@@ -245,6 +251,9 @@
   const withYeok = (n) => (n.endsWith('역') ? n : n + '역');
   // 끝 글자에 받침이 있으면 a(과·이), 없으면 b(와·가)
   const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 ? a : b; };
+
+  // 찾는 말 뒤의 은/는. 영어·숫자로 끝나면 어떻게 읽는지 알 수 없어 둘 다 적는다
+  const eunNeun = (w) => '‘' + w + '’' + (/[가-힣]$/.test(w) ? josa(w, '은', '는') : '은(는)');
 
   const picker = $('#line-picker');
   // 맨 위의 지역 전환. 지역을 바꾸면 그 지역에서 가장 많이 이용한 역으로 간다.
@@ -439,7 +448,7 @@
       const node = el(code ? 'button' : 'span', 'nb');
       if (code) {
         node.type = 'button';
-        node.setAttribute('aria-label', word + ' 역 ' + name + '(으)로 옮기기');
+        node.setAttribute('aria-label', word + ' 역 ' + withYeok(name) + '으로 옮기기');
         // 마우스로 가리킬 때만 호버 효과를 준다 (터치는 손가락을 뗀 뒤에도 :hover가 남는다)
         node.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') node.classList.add('hov'); });
         node.addEventListener('pointerleave', () => node.classList.remove('hov'));
@@ -507,13 +516,13 @@
     if (!list.length && stState.q && stState.line) {
       // 고른 호선에는 없지만 다른 호선에 있으면, 안내와 함께 그 역들을 바로 보여 준다
       list = matches(true);
-      if (list.length) ul.append(el('li', 'more wide msg', '‘' + stState.q + '’은(는) ' + lineLocal(stState.line) + '에 없습니다. 다른 호선의 역:'));
+      if (list.length) ul.append(el('li', 'more wide msg', eunNeun(stState.q) + ' ' + lineLocal(stState.line) + '에 없습니다. 다른 호선의 역:'));
     }
     const away = stState.region === 'busan' ? 'capital' : 'busan';
     if (!list.length && stState.q && matches(true, away).length) {
       // 이 지역에는 없지만 다른 지역에 있으면, 그 지역의 역을 보여 주고 누르면 지역을 바꾼다
       list = matches(true, away);
-      ul.append(el('li', 'more wide msg', '‘' + stState.q + '’은(는) ' + REGION_NAME[stState.region] + '에 없습니다. ' + REGION_NAME[away] + '의 역:'));
+      ul.append(el('li', 'more wide msg', eunNeun(stState.q) + ' ' + REGION_NAME[stState.region] + '에 없습니다. ' + REGION_NAME[away] + '의 역:'));
     }
     if (!list.length) {
       ul.append(el('li', 'more wide msg', stState.q ? notFound(stState.q, EXAMPLE[stState.region]) : '이 호선에는 역 자료가 없습니다.'));
@@ -637,16 +646,16 @@
       const T = s.shared, own = lineLocal(s.line), other = lineLocal(T.line), name = withYeok(T.label);
       t(withYeok(s.label) + '은 ' + own + josa(own, '과', '와') + ' ' + other + josa(other, '이', '가') + ' 함께 쓰는 역입니다. '
         + '원자료가 승하차 인원을 노선별로 나누지 않고 ' + other + ' 쪽에 잡아 두어, 아래 숫자는 ' + other + ' ' + name + josa(name, '과', '와') + ' 같습니다. '
-        + s.year + '년 승하차 인원은 '); b(ko(s.sum) + '\u00a0명');
+        + s.year + '년 승하차 인원은 '); b(koN(s.sum));
       t('이고, 가장 많이 이용한 달은 '); b(hi.m + '월');
     } else {
-      t(withYeok(s.label) + '은 ' + lineLocal(s.line) + ' ' + s.year + '년 승하차 인원이 '); b(ko(s.sum) + '\u00a0명');
+      t(withYeok(s.label) + '은 ' + lineLocal(s.line) + ' ' + s.year + '년 승하차 인원이 '); b(koN(s.sum));
       t('으로, ' + lineLocal(s.line) + ' ' + same.length + '개 역 가운데 '); b(rankLine + '위');
       t(', ' + REGION_NAME[s.region] + ' ' + inRegion(s.region).length + '개 역 가운데 '); b(s.rank + '위');
       t('입니다. 가장 많이 이용한 달은 '); b(hi.m + '월');
     }
-    t('(' + ko(hi.v) + '\u00a0명), 가장 적었던 달은 '); b(lo.m + '월');
-    t('(' + ko(lo.v) + '\u00a0명)이었습니다.');
+    t('(' + koN(hi.v) + '), 가장 적었던 달은 '); b(lo.m + '월');
+    t('(' + koN(lo.v) + ')이었습니다.');
     if (known.length < 12) {
       const first = known[0].m;
       // 중간에 빈 달 없이 늦게부터 있으면 그해에 문을 연 역이다
@@ -670,10 +679,10 @@
       const total = sibs.reduce((a, x) => a + x.sum, s.sum);
       // 앞에 ‘함께 쓰는’ 문장이 있으면 ‘이 숫자에는’을 되풀이하지 않는다
       const again = note.childNodes.length > 0;
-      nt((again ? '' : '이 숫자에는 ') + '원자료가 노선마다 따로 세는 ' + sibs.map((x) => lineLocal(x.line) + ' ' + withYeok(x.label) + '(' + ko(x.sum) + ' 명)').join(', ')
+      nt((again ? '' : '이 숫자에는 ') + '원자료가 노선마다 따로 세는 ' + sibs.map((x) => lineLocal(x.line) + ' ' + withYeok(x.label) + '(' + koN(x.sum) + ')').join(', ')
         // 노선 수로 세면 함께 쓰는 노선 때문에 헷갈리니(왕십리: 노선 넷, 숫자 셋) 역 전체 합계로 말한다
         + (again ? '은' : '이') + ' 들어 있지 않습니다. 이 역 전체로는 ');
-      note.append(el('b', '', ko(total) + ' 명'));
+      note.append(el('b', '', koN(total)));
       nt('입니다.');
     }
     // 테두리만 있는 갈아타기 표시는 눌러도 반응이 없어, 왜 그런지 한 줄로 알려 준다
@@ -869,6 +878,9 @@
           while (n >= 1 && n <= 12 && s.months[n - 1] == null) n += d;
           if (n < 1 || n > 12) return;
           mo = n;
+        } else if (ev.key === 'Home' || ev.key === 'End') {
+          const has = s.months.map((v, i) => (v == null ? 0 : i + 1)).filter(Boolean);
+          mo = ev.key === 'Home' ? has[0] : has[has.length - 1];
         } else if (multi && (ev.key === 'ArrowUp' || ev.key === 'ArrowDown')) {
           const list = byValue(mo);
           const i = list.indexOf(s) + (ev.key === 'ArrowUp' ? -1 : 1);
@@ -1016,7 +1028,7 @@
       sw.append(el('span'));
       const name = el('span', 'n', t.label);
       if (cutText(t)) name.append(' ', el('small', 'cut', cutText(t)));
-      b.append(el('span', 'r', String(same.indexOf(t) + 1)), sw, name, el('span', 'v', ko(t.sum) + '\u00a0명'));
+      b.append(el('span', 'r', String(same.indexOf(t) + 1)), sw, name, el('span', 'v', koN(t.sum)));
       b.addEventListener('click', () => choose(t.code));
       b.addEventListener('pointerenter', (ev) => { if (ev.pointerType !== 'touch') peekTop(t.code); });
       b.addEventListener('pointerleave', () => peekTop(null));
@@ -1078,7 +1090,7 @@
     const big = vs >= vp ? s : p;
     const ratio = Math.max(vs, vp) / Math.min(vs, vp);
     let t = (both.length < 12 ? '두 역 모두 숫자가 있는 ' + both.length + '개 달(' + monthList(d3.range(1, 13).filter((m) => !both.includes(m - 1))) + ' 제외)의 승하차 인원은 ' : '한 해 승하차 인원은 ')
-      + nm(s) + ' ' + ko(vs) + '\u00a0명, ' + nm(p) + ' ' + ko(vp) + '\u00a0명입니다. ';
+      + nm(s) + ' ' + koN(vs) + ', ' + nm(p) + ' ' + koN(vp) + '입니다. ';
     t += ratio < 1.05 ? '두 역의 인원은 거의 같습니다. '
       : dn(big) + josa(dn(big), '이', '가') + ' 약 ' + ratio.toFixed(1) + '배 많습니다. ';
     t += h1.m === h2.m ? '두 역 모두 ' + h1.m + '월이 가장 붐볐습니다.'
@@ -1201,6 +1213,7 @@
       .on('keydown', (ev) => {
         const k = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
         if (k) { ev.preventDefault(); show(Math.max(0, Math.min(19, (hourSel == null ? (k > 0 ? -1 : 20) : hourSel) + k))); }
+        else if (ev.key === 'Home' || ev.key === 'End') { ev.preventDefault(); show(ev.key === 'Home' ? 0 : 19); }
         else if (ev.key === 'Escape') show(null);
       })
       .on('blur', () => show(null));
@@ -1255,7 +1268,7 @@
     b.style.setProperty('--line', LINE_COLOR[s.line]);
     b.style.setProperty('--line-bg', LINE_SURFACE[s.line]);
     b.style.setProperty('--line-fg', fgOf(s.line));
-    b.setAttribute('aria-label', REGION_NAME[s.region] + '에서 가장 많이 이용한 역: ' + lineName(s.line) + ' ' + withYeok(s.label) + ', ' + ko(s.sum) + ' 명. 이 역 보기');
+    b.setAttribute('aria-label', REGION_NAME[s.region] + '에서 가장 많이 이용한 역: ' + lineName(s.line) + ' ' + withYeok(s.label) + ', ' + koN(s.sum) + '. 이 역 보기');
     // 버튼 안에는 글자 요소만 넣을 수 있어 div 대신 span을 쓰고 모양은 CSS로 맞춘다
     const top = el('span', 'sign-line');
     const badge = el('span', isNum(s.line) ? 'badge' : 'badge word', lineShort(s.line));
@@ -1265,7 +1278,7 @@
     nm.style.setProperty('--len', Math.max(4, s.label.length));
     names.append(nm, el('span', 'sign-en', splitSub((window.STATION_EN || {})[s.code] || '')[0]));
     const band = el('span', 'sign-band');
-    band.append(el('span', '', s.year + '년 승하차 인원'), el('b', '', ko(s.sum) + ' 명'));
+    band.append(el('span', '', s.year + '년 승하차 인원'), el('b', '', koN(s.sum)));
     b.append(top, names, band);
     b.addEventListener('click', () => goStation(s.code));
     return b;
@@ -1290,12 +1303,12 @@
       const li = el('li');
       const b = el('button');
       b.type = 'button';
-      b.setAttribute('aria-label', (i + 1) + '위 ' + lineName(s.line) + ' ' + withYeok(s.label) + ', ' + ko(s.sum) + ' 명');
+      b.setAttribute('aria-label', (i + 1) + '위 ' + lineName(s.line) + ' ' + withYeok(s.label) + ', ' + koN(s.sum));
       const n = el('span', 'n');
       const dot = el('i');
       dot.style.setProperty('--c', LINE_COLOR[s.line]);
       n.append(dot, document.createTextNode(s.label), el('small', '', lineLocal(s.line)));
-      b.append(el('span', 'r', String(i + 1)), n, el('span', 'v', ko(s.sum) + ' 명'));
+      b.append(el('span', 'r', String(i + 1)), n, el('span', 'v', koN(s.sum)));
       b.addEventListener('click', () => goStation(s.code));
       li.append(b);
       ol.append(li);
@@ -1310,7 +1323,7 @@
       const li = el('li');
       const b = el('button');
       b.type = 'button';
-      b.setAttribute('aria-label', lineName(t.l) + ' ' + t.n + '개 역, ' + ko(t.sum) + ' 명' + (t.cut ? '(일부 달 제외)' : '') + '. 이 노선 역 보기');
+      b.setAttribute('aria-label', lineName(t.l) + ' ' + t.n + '개 역, ' + koN(t.sum) + (t.cut ? '(일부 달 제외)' : '') + '. 이 노선 역 보기');
       const chip = el('span', isNum(t.l) ? 'tr fill' : 'tr fill word', lineShort(t.l));
       chip.style.setProperty('--c', LINE_SURFACE[t.l]);
       chip.style.setProperty('--fg', fgOf(t.l));
@@ -1321,7 +1334,7 @@
       bar.style.setProperty('--c0', LINE_COLOR[t.l]);
       bar.style.setProperty('--k', k);
       rail.append(bar);
-      const v = el('span', 'v', ko(t.sum) + '\u00a0명');
+      const v = el('span', 'v', koN(t.sum));
       if (t.cut) v.append(el('small', 'cut', '일부 달 제외'));
       b.append(chip, rail, v);
       b.addEventListener('click', () => goStation(stations.find((s) => s.line === t.l).code, t.l));
@@ -1492,7 +1505,7 @@
     else if (was !== 'station') { arrive($('#st-title')); toSign(); }
   }
   route(true);
-  delete root.dataset.load; // 자료를 다 읽어 화면을 그렸다. 안내를 걷고 내용을 보여 준다.
+  window.APP_READY = true; // 끝까지 그렸다는 표시. 없으면 index.html이 오류 안내를 보여 준다.
   // 본문으로 건너뛰기: 주소의 # 부분이 화면 이동에 쓰이니, 주소는 건드리지 않고 초점만 옮긴다
   const skip = document.querySelector('.skip-link');
   if (skip) skip.addEventListener('click', (e) => {

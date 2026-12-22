@@ -974,8 +974,9 @@ p { text-wrap: pretty; }
   .home-rank button { grid-template-columns: 1.4em 1fr; }
   .home-rank .n { flex-wrap: wrap; }
   .home-rank .v { grid-column: 2; }
-  .sign-band:not(.empty) { flex-direction: column; align-items: stretch; }
-  .home-sign .sign-band { align-items: flex-start; }
+  /* 앞뒤 역은 나란히 두고, 둘 다 들어가지 않을 때만 다음 줄로 내린다 */
+  .sign-band:not(.empty) { flex-wrap: wrap; }
+  .sign-side.next, .home-sign .sign-band b { margin-left: auto; }
 }
 
 /* 같은 노선의 두 역을 견줄 때: 노선 색이 같으니 견주는 역은 회색 점선으로 */
@@ -1020,5 +1021,5 @@ p { text-wrap: pretty; }
   .sign, .home-sign, .st-summary, .st-note, .chart, .compare-now, .top-list, .home-rank, .rails, .month-table { box-shadow: none; }
   .st-summary, .st-note, .chart, .compare-now, .top-list, .home-rank, .rails, .month-table { background: #fff; border: 1px solid var(--rule); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .sign, .home-sign, .chart, .st-summary, .st-note, .compare-now, .top-list li, .home-rank li, .rails li, tr { break-inside: avoid; }
-  h1, h2, h3, .sub-text { break-after: avoid; }
+  h1, h2, h3, .sub-text, .hour-sum, .hour-key { break-after: avoid; }
 }
