@@ -308,22 +308,35 @@
     renderStations(true);
   });
 
+  // 찾는 말을 낱말로 나눈다. ‘강남 역’, ‘Jamsil station’처럼 떨어져 붙은 말은 빼고 찾는다
+  const tokens = (text) => {
+    const all = text.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const main = all.filter((t) => t !== '역' && t !== 'station');
+    return main.length ? main : all;
+  };
+  const enName = (s) => ((window.STATION_EN || {})[s.code] || '').toLowerCase();
+  // 역 이름·노선·영어 이름으로 찾는다. ‘강남역’처럼 끝에 ‘역’을 붙이면 이름이 그 말로 끝나는 역을 찾는다
+  const hits = (s, toks) => {
+    const text = (s.name + ' ' + lineName(s.line)).toLowerCase() + ' ' + enName(s);
+    return toks.every((t) => text.includes(t)
+      || (t.endsWith('역') && s.label.toLowerCase().split(/[()·]/).some((n) => n && (n + '역').endsWith(t))));
+  };
+  // 이름이 똑같으면 0, 그 말로 시작하면 1, 나머지 2. "미아(서울사이버대학)"처럼 붙은 부제는 빼고 비교한다
+  const nameRank = (s, words) => {
+    const names = [baseName(s.label).toLowerCase(), baseName(enName(s))];
+    if (words.some((w) => names.includes(w) || names[0] + '역' === w)) return 0;
+    if (words.some((w) => names.some((n) => n.startsWith(w)))) return 1;
+    return 2;
+  };
+
   const q = $('#st-q');
   // anyLine: 고른 호선과 상관없이 지역 안의 모든 호선에서 찾는다. region: 다른 지역에서 찾을 때
   const matches = (anyLine, region) => {
-    const toks = stState.q.toLowerCase().split(/\s+/).filter(Boolean);
-    const found = listed.filter((s) => s.region === (region || stState.region) && (anyLine || !stState.line || s.line === stState.line)
-      && toks.every((t) => (s.name + ' ' + lineName(s.line)).toLowerCase().includes(t)));
+    const toks = tokens(stState.q);
+    const found = listed.filter((s) => s.region === (region || stState.region) && (anyLine || !stState.line || s.line === stState.line) && hits(s, toks));
     // "미아"를 찾으면 미아사거리보다 미아가 먼저 오게: 이름이 똑같은 역, 이름이 그 말로 시작하는 역, 나머지 순
     const words = toks.filter((t) => !/^\d+(호선)?$/.test(t));
-    const rankOf = (s) => {
-      // "미아(서울사이버대학)"처럼 붙은 부제는 빼고 비교한다
-      const name = s.label.replace(/\s*\(.*\)$/, '').toLowerCase();
-      if (words.some((w) => name === w)) return 0;
-      if (words.some((w) => name.startsWith(w))) return 1;
-      return 2;
-    };
-    return groupSame(found.map((s, i) => ({ s, i, r: rankOf(s) })).sort((a, b) => a.r - b.r || a.i - b.i).map((x) => x.s));
+    return groupSame(found.map((s, i) => ({ s, i, r: nameRank(s, words) })).sort((a, b) => a.r - b.r || a.i - b.i).map((x) => x.s));
   };
   let timer = null;
   q.addEventListener('input', () => {
@@ -981,6 +994,8 @@
   function renderCompare(s) {
     const p = pairOf(s);
     const host = $('#stations');
+    // 노선이 같으면 두 선이 같은 색이 되니, 견주는 역을 회색으로 그린다
+    host.toggleAttribute('data-same-line', !!p && p.line === s.line);
     host.style.setProperty('--pair-line', LINE_COLOR[(p || s).line]);
     host.style.setProperty('--pair-stroke-light', LINE_STROKE[(p || s).line]);
     cmpNow.replaceChildren();
@@ -1318,10 +1333,10 @@
   const homeMatches = () => searchListed(hq.value);
   // 두 지역 모두에서 이름·노선으로 찾는다. 메인 검색과 견주기 검색이 함께 쓴다.
   function searchListed(text) {
-    const toks = text.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const toks = tokens(text);
     if (!toks.length) return [];
-    return groupSame(listed.filter((s) => toks.every((t) => (s.name + ' ' + lineName(s.line)).toLowerCase().includes(t)))
-      .map((s, i) => ({ s, i, r: toks.some((t) => baseName(s.label).toLowerCase() === t) ? 0 : baseName(s.label).toLowerCase().startsWith(toks[0]) ? 1 : 2 }))
+    return groupSame(listed.filter((s) => hits(s, toks))
+      .map((s, i) => ({ s, i, r: nameRank(s, toks) }))
       .sort((a, b) => a.r - b.r || a.i - b.i).map((x) => x.s));
   }
   function renderHomeResults() {

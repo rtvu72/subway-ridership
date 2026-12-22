@@ -565,6 +565,9 @@ button.nb:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; 
 .foot details[open] > summary::after { transform: rotate(225deg); margin-top: -2px; }
 .foot summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .foot details > p { margin: 0 0 16px; }
+.foot a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.foot a:hover { color: #fff; }
+.foot a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .foot-meta { margin: 24px 0 0; font-size: .875rem; color: var(--foot-meta); }
 
 /* responsive */
@@ -623,7 +626,8 @@ button.nb:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; 
 .month-table th { font-weight: 500; padding-right: 32px; }
 .month-table td { text-align: right; }
 .month-table thead th { color: var(--ink-2); font-weight: 400; }
-.month-table thead th:last-child { text-align: right; }
+/* 숫자 칸의 제목은 숫자와 같은 오른쪽 끝에 맞춘다 */
+.month-table thead th:not(:first-child) { text-align: right; padding-right: 0; padding-left: 16px; }
 @media (max-width: 679px) { .month-table summary { min-height: 44px; } }
 
 /* 눌러야 하는 곳은 눈에 보이는 크기는 그대로 두고 누르는 영역만 44px 이상으로 넓힌다 */
@@ -972,4 +976,17 @@ p { text-wrap: pretty; }
   .home-rank .v { grid-column: 2; }
   .sign-band:not(.empty) { flex-direction: column; align-items: stretch; }
   .home-sign .sign-band { align-items: flex-start; }
+}
+
+/* 같은 노선의 두 역을 견줄 때: 노선 색이 같으니 견주는 역은 회색 점선으로 */
+:root #stations[data-same-line] { --pair-stroke: var(--ink-2); }
+
+/* 윈도우 고대비 모드: 브라우저가 바탕색과 그림자를 지우니, 고른 상태는 테두리로, 노선 색은 그대로 보이게 한다 */
+@media (forced-colors: active) {
+  .region-btn[aria-pressed="true"], .line-btn[aria-pressed="true"], .results button[aria-pressed="true"], .top-list button[aria-current="true"] {
+    outline: 3px solid Highlight; outline-offset: -3px;
+  }
+  .sign { border: 1px solid CanvasText; }
+  .nb::before, .nb::after { forced-color-adjust: none; color: CanvasText; }
+  .results i, .home-rank .n i, .rail i, .rail i::after, .badge, .tr, .compare-key .sw, .top-list .b span, .theme-btn .knob { forced-color-adjust: none; }
 }
