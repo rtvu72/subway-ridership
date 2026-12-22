@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261222a">
+<link rel="stylesheet" href="css/style.css?v=20261222c">
 <script>
   // 저장한 선택이 있으면 그것을, 없으면 시스템 설정을 따른다. 깜빡임을 막으려고 head에서 바로 적용.
   (function () {
@@ -42,6 +42,7 @@
     document.documentElement.dataset.view = location.hash.length > 1 ? 'station' : 'home';
   })();
 </script>
+<noscript><style>#home, #stations, #theme-btn { display: none; }</style></noscript>
 </head>
 <body>
 
@@ -61,6 +62,12 @@
 </header>
 
 <main id="main-content" tabindex="-1">
+  <noscript>
+    <section class="block first wrap">
+      <h1>지하철 역별 승하차 인원</h1>
+      <p>이 사이트는 자바스크립트로 역 자료와 그래프를 보여 줍니다. 브라우저 설정에서 자바스크립트를 켜고 새로고침해 주세요.</p>
+    </section>
+  </noscript>
   <section class="block first wrap home" id="home" aria-labelledby="home-title">
     <div class="block-head">
       <h1 id="home-title" tabindex="-1">2025년, 어느 역에서 가장 많이 타고 내렸을까</h1>
@@ -82,7 +89,7 @@
     <div class="block-head">
       <div>
         <a class="back-home" href="#">처음 화면으로</a>
-        <h1 id="st-title" tabindex="-1">역별 승하차 인원</h1>
+        <h1 id="st-title" tabindex="-1">역별 승하차 인원<span class="visually-hidden" id="st-title-name"></span></h1>
       </div>
       <p><span data-k="region">수도권</span> 전철 <span data-k="stCount">—</span>개 역의 2025년 월별 승하차 인원입니다.
         <span class="intro-more">승하차 인원은 그 역 개찰구를 지나 탄 사람과 내린 사람을 더한 값이라, 갈아타기만 한 사람은 들어가지 않습니다.</span></p>
@@ -107,7 +114,7 @@
             <span class="sign-transfer" id="sign-transfer" hidden></span>
           </div>
           <div class="sign-names">
-            <div class="sign-name" id="sign-name" lang="ko">—</div>
+            <h2 class="sign-name" id="sign-name" lang="ko">—</h2>
             <div class="sign-en" id="sign-en" lang="en"></div>
           </div>
           <div class="sign-band">
@@ -123,14 +130,14 @@
           <div class="compare-bar">
             <button type="button" class="compare-open" id="compare-open" aria-expanded="false" aria-controls="compare-pick">다른 역과 견주기</button>
             <button type="button" class="compare-off" id="compare-off" hidden>견주기 끝내기</button>
+            <div class="compare-pick" id="compare-pick" hidden>
+              <label class="search">
+                <span class="search-label">견줄 역 이름</span>
+                <input id="compare-q" type="search" placeholder="예: 서면, 잠실" autocomplete="off">
+              </label>
+              <ul class="results" id="compare-results"></ul>
+            </div>
             <button type="button" class="compare-open" id="to-hour" hidden>하루 중 언제 붐비는지 보기</button>
-          </div>
-          <div class="compare-pick" id="compare-pick" hidden>
-            <label class="search">
-              <span class="search-label">견줄 역 이름</span>
-              <input id="compare-q" type="search" placeholder="예: 서면, 잠실" autocomplete="off">
-            </label>
-            <ul class="results" id="compare-results"></ul>
           </div>
         </div>
         <details class="month-table">
@@ -145,7 +152,7 @@
           <h2 class="sub-title" id="hour-title">하루 중 언제 붐빌까요</h2>
           <p class="hour-none" id="hour-none" hidden></p>
           <div id="hour-body">
-            <p class="sub-text">시간대마다 하루 평균 몇 명이 탔는지(승차), 몇 명이 내렸는지(하차)입니다. 평일은 월~금(공휴일 제외), 휴일은 토·일·공휴일입니다.</p>
+            <p class="sub-text">시간대마다 하루 평균 몇 명이 탔는지(승차), 몇 명이 내렸는지(하차)입니다. 평일은 월~금(공휴일 제외), 휴일은 토&#8288;·&#8288;일&#8288;·&#8288;공휴일입니다.</p>
             <div class="region-switch hour-day" id="hour-day" role="group" aria-label="평일과 휴일">
               <button type="button" class="region-btn" data-day="0" aria-pressed="true">평일</button>
               <button type="button" class="region-btn" data-day="1" aria-pressed="false">휴일</button>
@@ -204,6 +211,6 @@
 <script src="js/transfers.js?v=20261222b"></script>
 <script src="js/shared.js?v=20261222b"></script>
 <script src="js/hourly.js?v=20261222b"></script>
-<script src="js/app.js?v=20261222a"></script>
+<script src="js/app.js?v=20261222c"></script>
 </body>
 </html>

@@ -84,7 +84,10 @@
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 
   // 42,260,000 -> "4,226만", 271,105,529 -> "2억 7,111만"
+  // 10만 명 미만은 반올림하면 2.2만과 3만의 차이가 부풀려 보이니 소수 한 자리까지, 1만 명 미만은 그대로 적는다
   function ko(n) {
+    if (n < 1e4) return nf.format(n);
+    if (n < 99950) return (n / 1e4).toFixed(1) + '만';
     let man = Math.round(n / 1e4);
     const eok = Math.floor(man / 1e4);
     man %= 1e4;
@@ -106,7 +109,8 @@
   function syncThemeBtn() {
     const dark = root.dataset.theme === 'dark';
     themeBtn.querySelector('.label').textContent = dark ? '밝게 보기' : '어둡게 보기';
-    themeBtn.setAttribute('aria-label', dark ? '밝은 화면으로 바꾸기' : '어두운 화면으로 바꾸기');
+    // 휴대폰에서는 글자를 숨기니 이름은 따로 두되, 보이는 글자와 똑같이 적는다(음성으로 누를 때 필요)
+    themeBtn.setAttribute('aria-label', dark ? '밝게 보기' : '어둡게 보기');
   }
   function setTheme(t, save) {
     root.classList.add('theme-fade');
@@ -422,6 +426,8 @@
   function renderResults() {
     const ul = $('#st-results');
     let list = matches();
+    // ‘전체’에서 찾는 말 없이 볼 때는, 여러 노선이 함께 쓰는 역을 한 번만 세어 위에 적은 역 수와 맞춘다
+    if (!stState.line && !stState.q) list = list.filter((s) => !s.shared);
     ul.replaceChildren();
     if (!list.length && stState.q && stState.line) {
       // 고른 호선에는 없지만 다른 호선에 있으면, 안내와 함께 그 역들을 바로 보여 준다
@@ -503,6 +509,8 @@
     $('#sign-name').replaceChildren(document.createTextNode(kn ? kn[1] : s.label));
     $('#sign-name').style.setProperty('--len', Math.max(4, (kn ? kn[1] : s.label).length));
     if (kn) $('#sign-name').append(el('small', '', '(' + kn[2] + ')'));
+    // 화면 읽기 프로그램이 화면 제목에서 어느 역인지 알 수 있게 한다
+    $('#st-title-name').textContent = ': ' + withYeok(s.label) + ' ' + lineLocal(s.line);
     // "Gwanghwamun(Sejong Center ...)"처럼 괄호 속 부제는 한 줄 아래 작게
     const en = (window.STATION_EN || {})[s.code] || '';
     const [enMain, enSub] = splitSub(en);
@@ -604,13 +612,16 @@
   }
 
   // 1~12월 선 그래프. series: [{ key, label, months[12] }], sel: 강조할 key
+  // 브라우저의 기본 글자 크기를 키우면 그래프 글자와 그 자리도 1.25배까지 함께 커진다(CSS의 .ax·.lbl과 같은 한도)
+  const textScale = () => Math.min(1.25, Math.max(1, parseFloat(getComputedStyle(root).fontSize) / 16 || 1));
   function monthLines(box, series, sel, o) {
+    const fs = textScale();
     const W = Math.max(300, box.clientWidth), H = o.height;
     const narrow = W < 520;
     // 선 끝 이름표 자리: 가장 긴 역 이름(디지털미디어시티 등)도 잘리지 않게 글자 수만큼 넓힌다 (13px 한글 ≈ 13.5px)
     const longest = d3.max(series, (s) => s.label.length) || 0;
     const endLbl = o.endLabel || !!o.pair;
-    const m = { t: 26, r: endLbl && !narrow ? Math.max(96, Math.ceil(24 + longest * 13.5)) : 14, b: 28, l: 46 };
+    const m = { t: 26, r: endLbl && !narrow ? Math.max(96, Math.ceil(24 + longest * 13.5 * fs)) : 14, b: 28 * fs, l: 46 * fs };
     const MS = d3.range(1, 13);
     const x = d3.scalePoint().domain(MS).range([m.l + 8, W - m.r]);
     const all = series.flatMap((s) => s.months.filter((v) => v != null));
@@ -625,6 +636,11 @@
     svg.append('g').selectAll('text').data(MS).join('text').attr('class', 'ax')
       .attr('x', (d) => x(d)).attr('y', H - 8).attr('text-anchor', 'middle')
       .text((d) => (narrow ? d : d + '월'));
+
+    // 원자료 오류로 뺀 달은 빈자리에 ‘제외’라고 적어, 고장이 아님을 알린다
+    const cut = MS.filter((d) => series.every((s) => (EXCLUDED[s.key] || []).includes(d)));
+    svg.append('g').selectAll('text').data(cut).join('text').attr('class', 'ax cut-month')
+      .attr('x', (d) => x(d)).attr('y', H - m.b - 8).attr('text-anchor', 'middle').text('제외');
 
     const pts = (s) => s.months.map((v, i) => ({ m: i + 1, v }));
     const line = d3.line().defined((p) => p.v != null).x((p) => x(p.m)).y((p) => y(p.v));
@@ -665,7 +681,7 @@
         // 가장 적은 달은 골짜기라 위에 쓰면 선과 겹친다. 아래에 쓰되, 가로축에 닿을 만큼 낮으면 위에 쓴다
         const below = d.v === vmin && vmin !== vmax && y(d.v) + 24 < y(0);
         svg.append('text').attr('class', 'lbl fx on').attr('x', x(d.m)).attr('y', below ? y(d.v) + 20 : y(d.v) - 10)
-          .attr('text-anchor', edge).text(narrow ? Math.round(d.v / 1e4) + '만' : ko(d.v));
+          .attr('text-anchor', edge).text(ko(d.v));
       });
     }
     if (endLbl && !narrow) {
@@ -851,7 +867,7 @@
       // 두 선을 견줄 때는 숫자 이름표를 빼서 선이 어수선해지지 않게 한다
       marks: p ? [] : [hi, lo].filter((d, i, a) => a.indexOf(d) === i),
       aria: p ? pairTag(s, p) + '과 ' + pairTag(p, s) + '의 월별 승하차 인원을 견주는 선 그래프. ' + pairTag(s, p) + '은 실선, ' + pairTag(p, s) + '은 점선.'
-        : s.label + ' 월별 승하차 인원 선 그래프. 가장 많은 달은 ' + hi.m + '월, 가장 적은 달은 ' + lo.m + '월.'
+        : s.label + ' 월별 승하차 인원 선 그래프. 가장 많은 달은 ' + hi.m + '월, 가장 적은 달은 ' + lo.m + '월.' + (EXCLUDED[s.code] ? ' ' + monthList(EXCLUDED[s.code]) + '은 원자료 오류로 제외.' : '')
     });
   }
 
@@ -1064,7 +1080,8 @@
 
     const box = $('#hour-chart');
     const W = Math.max(300, box.clientWidth), H = 230, narrow = W < 520;
-    const m = { t: 14, r: 14, b: 28, l: 52 };
+    const fs = textScale();
+    const m = { t: 14, r: 14, b: 28 * fs, l: 52 * fs };
     const x = d3.scaleLinear().domain([0, 19]).range([m.l + 8, W - m.r - 4]);
     const y = d3.scaleLinear().domain([0, d3.max(on.concat(off))]).nice(4).range([H - m.b, m.t]);
     const ticks = y.ticks(4);
