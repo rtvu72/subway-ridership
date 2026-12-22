@@ -379,7 +379,7 @@
   const notFound = (text, example) => {
     const w = tokens(text).map(bare);
     const n = NO_DATA.find((x) => w.some((t) => t.length > 1 && x.toLowerCase().split('·').some((y) => y.startsWith(t))));
-    if (n) return (n === 'GTX-A' ? n + '는' : withYeok(n) + '은') + ' 자료가 없어 이 사이트에 없습니다. 자세한 내용은 아래 ‘자료 출처’에 있습니다.';
+    if (n) return (n === 'GTX-A' ? n + '는' : withYeok(n) + '은') + ' 자료가 없어 이 사이트에 없습니다. 자세한 내용은 아래 ‘자료\u00a0출처’\u2060에\u00a0있습니다.';
     return '‘' + text + '’에 맞는 역이 없습니다. 이름을 다시 확인해 보세요. ' + example;
   };
   const enName = (s) => ((window.STATION_EN || {})[s.code] || '').toLowerCase();
@@ -1156,7 +1156,7 @@
     const none = $('#hour-none');
     none.hidden = !!d;
     if (!d) {
-      none.textContent = !window.HOURLY ? '시간대별 자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.' : withYeok(s.label) + '은 시간대별 자료가 없습니다. 어느 역에 있는지는 아래 ‘자료 출처’에 적었습니다.';
+      none.textContent = !window.HOURLY ? '시간대별 자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.' : withYeok(s.label) + '은 시간대별 자료가 없습니다. 어느 역에 있는지는 아래 ‘자료\u00a0출처’\u2060에\u00a0적었습니다.';
       return;
     }
     drawHourly(s);

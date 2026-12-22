@@ -430,7 +430,7 @@ button.nb:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; 
 .home-intro p { margin: 0; max-width: 40em; color: var(--ink-2); }
 .home-intro .search { display: block; max-width: 420px; }
 /* 두 역 견주기: 그래프 바로 아래에 두고, 평소에는 버튼 하나만 보인다 */
-.compare { margin-top: 12px; max-width: 46em; }
+.compare { margin-top: 12px; }
 .compare-bar { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; }
 .compare-open, .compare-off {
   min-height: 44px; padding: 0 2px; border: 0; background: transparent; font: inherit; font-size: .9375rem;
