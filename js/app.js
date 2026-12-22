@@ -76,6 +76,9 @@
 
   // 원자료 오류로 숫자를 뺀 달(역 코드 → 달 목록). 값이 비어 있어도 ‘자료 없음’과 구별해 알려 준다.
   const EXCLUDED = window.EXCLUDED_MONTHS || {};
+  // 가운뎃점 앞뒤에서 줄이 나뉘지 않게 낱말 이음표(U+2060)를 넣는다: 3월·11월
+  const monthList = (ms) => ms.map((m) => m + '월').join('\u2060·\u2060');
+  const cutText = (s) => (EXCLUDED[s.code] ? monthList(EXCLUDED[s.code]) + ' 제외' : '');
   const nf = new Intl.NumberFormat('ko-KR');
   const $ = (s) => document.querySelector(s);
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -288,7 +291,7 @@
     regionBtns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.region === r ? 'true' : 'false'));
     rows.forEach(([, , g]) => { g.hidden = g.dataset.region !== r; });
     const first = rows.find(([, , g]) => g.dataset.region === r)[1];
-    if (allBtn.parentNode !== first) first.prepend(allBtn);
+    if (allBtn.parentNode !== first) { first.prepend(allBtn); first.scrollLeft = 0; }
     fill('region', REGION_NAME[r]);
     fill('stCount', String(inRegion(r).length));
     q.placeholder = EXAMPLE[r];
@@ -423,16 +426,16 @@
     if (!list.length && stState.q && stState.line) {
       // 고른 호선에는 없지만 다른 호선에 있으면, 안내와 함께 그 역들을 바로 보여 준다
       list = matches(true);
-      if (list.length) ul.append(el('li', 'more wide', '‘' + stState.q + '’은(는) ' + lineLocal(stState.line) + '에 없습니다. 다른 호선의 역:'));
+      if (list.length) ul.append(el('li', 'more wide msg', '‘' + stState.q + '’은(는) ' + lineLocal(stState.line) + '에 없습니다. 다른 호선의 역:'));
     }
     const away = stState.region === 'busan' ? 'capital' : 'busan';
     if (!list.length && stState.q && matches(true, away).length) {
       // 이 지역에는 없지만 다른 지역에 있으면, 그 지역의 역을 보여 주고 누르면 지역을 바꾼다
       list = matches(true, away);
-      ul.append(el('li', 'more wide', '‘' + stState.q + '’은(는) ' + REGION_NAME[stState.region] + '에 없습니다. ' + REGION_NAME[away] + '의 역:'));
+      ul.append(el('li', 'more wide msg', '‘' + stState.q + '’은(는) ' + REGION_NAME[stState.region] + '에 없습니다. ' + REGION_NAME[away] + '의 역:'));
     }
     if (!list.length) {
-      ul.append(el('li', 'more', stState.q ? '‘' + stState.q + '’에 맞는 역이 없습니다. 이름을 다시 확인해 보세요. ' + EXAMPLE[stState.region] : '이 호선에는 역 자료가 없습니다.'));
+      ul.append(el('li', 'more wide msg', stState.q ? '‘' + stState.q + '’에 맞는 역이 없습니다. 이름을 다시 확인해 보세요. ' + EXAMPLE[stState.region] : '이 호선에는 역 자료가 없습니다.'));
       return;
     }
     const LIMIT = window.innerWidth < 680 ? 8 : 16;
@@ -460,6 +463,15 @@
     if (list.length > LIMIT) ul.append(el('li', 'more', '외 ' + (list.length - LIMIT) + '개 역'));
   }
 
+  // 휴대폰에서는 노선 버튼이 옆으로 미는 한 줄이라, 고른 버튼이 가려져 있으면 보이는 곳까지 민다
+  function showPressed() {
+    const b = picker.querySelector('.line-btn[aria-pressed="true"]');
+    const row = b && b.parentNode;
+    if (!row || row.scrollWidth <= row.clientWidth) return;
+    const r = row.getBoundingClientRect(), c = b.getBoundingClientRect();
+    if (c.left < r.left + 16 || c.right > r.right - 16) row.scrollLeft += c.left - r.left - 20;
+  }
+
   let shownCode = null;
   function renderStations(user) {
     const s = cur();
@@ -477,6 +489,7 @@
     sec.style.setProperty('--line-fg', fgOf(s.line));
 
     picker.querySelectorAll('.line-btn').forEach((b) => b.setAttribute('aria-pressed', (b.dataset.line || null) === stState.line ? 'true' : 'false'));
+    showPressed();
     renderResults();
 
     $('#sign-badge').textContent = lineShort(s.line);
@@ -553,7 +566,7 @@
       const first = known[0].m;
       // 중간에 빈 달 없이 늦게부터 있으면 그해에 문을 연 역이다
       const out = EXCLUDED[s.code] || [];
-      if (out.length) t(' ' + out.map((m) => m + '월').join('·') + '은 원자료에 잘못된 숫자가 들어 있어 뺐습니다. 그래서 위 승하차 인원과 순위에는 그 달이 들어 있지 않습니다.');
+      if (out.length) t(' ' + monthList(out) + '은 원자료에 잘못된 숫자가 들어 있어 뺐습니다. 그래서 위 승하차 인원과 순위에는 그 달이 들어 있지 않습니다.');
       else if (first > 1 && known.length === 13 - first) t(' ' + first + '월부터 숫자가 있습니다. 그 전에는 이 역이 문을 열지 않았습니다.');
       else t(' 비어 있는 달은 원자료에 값이 없는 달입니다.');
     }
@@ -629,6 +642,12 @@
         .style('stroke', on || pair ? ink : 'var(--muted-line)')
         .attr('stroke-width', on ? 3 : pair ? 2.5 : 1.5).attr('stroke-dasharray', pair ? '7 5' : null)
         .attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round');
+      if (!on && !pair) {
+        // 앞뒤 달이 비어 선으로 이어지지 않는 달은 점으로 그려, 값이 있다는 것이 보이게 한다
+        const lone = pts(s).filter((p, i, a) => p.v != null && !(a[i - 1] && a[i - 1].v != null) && !(a[i + 1] && a[i + 1].v != null));
+        if (lone.length) svg.append('g').attr('class', 'lone').attr('data-key', s.key).selectAll('circle').data(lone).join('circle')
+          .attr('cx', (p) => x(p.m)).attr('cy', (p) => y(p.v)).attr('r', 3);
+      }
       if (on || pair) {
         svg.append('g').attr('class', 'dots').attr('data-key', s.key).selectAll('circle').data(pts(s).filter((p) => p.v != null)).join('circle')
           .attr('class', 'fx on')
@@ -902,7 +921,9 @@
       if (t === s) b.setAttribute('aria-current', 'true');
       const sw = el('span', 'b');
       sw.append(el('span'));
-      b.append(el('span', 'r', String(same.indexOf(t) + 1)), sw, el('span', 'n', t.label), el('span', 'v', ko(t.sum) + '\u00a0명'));
+      const name = el('span', 'n', t.label);
+      if (cutText(t)) name.append(' ', el('small', 'cut', cutText(t)));
+      b.append(el('span', 'r', String(same.indexOf(t) + 1)), sw, name, el('span', 'v', ko(t.sum) + '\u00a0명'));
       b.addEventListener('click', () => choose(t.code));
       b.addEventListener('pointerenter', (ev) => { if (ev.pointerType !== 'touch') peekTop(t.code); });
       b.addEventListener('pointerleave', () => peekTop(null));
@@ -955,9 +976,14 @@
     const cross = s.region !== p.region;
     const nm = (x) => withYeok(x.label) + '(' + (cross ? REGION_NAME[x.region] + ' ' : '') + lineLocal(x.line) + ')';
     const dn = (x) => withYeok(pairTag(x, x === s ? p : s));
-    const big = s.sum >= p.sum ? s : p, small = big === s ? p : s;
-    const ratio = big.sum / small.sum;
-    let t = '한 해 승하차 인원은 ' + nm(s) + ' ' + ko(s.sum) + ' 명, ' + nm(p) + ' ' + ko(p.sum) + ' 명입니다. ';
+    // 한쪽이라도 빈 달이 있으면, 두 역 모두 숫자가 있는 달만 더해 견준다
+    const both = d3.range(12).filter((i) => s.months[i] != null && p.months[i] != null);
+    const sumOf = (x) => d3.sum(both, (i) => x.months[i]);
+    const vs = sumOf(s), vp = sumOf(p);
+    const big = vs >= vp ? s : p;
+    const ratio = Math.max(vs, vp) / Math.min(vs, vp);
+    let t = (both.length < 12 ? '두 역 모두 숫자가 있는 ' + both.length + '개 달(' + monthList(d3.range(1, 13).filter((m) => !both.includes(m - 1))) + ' 제외)의 승하차 인원은 ' : '한 해 승하차 인원은 ')
+      + nm(s) + ' ' + ko(vs) + '\u00a0명, ' + nm(p) + ' ' + ko(vp) + '\u00a0명입니다. ';
     t += ratio < 1.05 ? '두 역의 인원은 거의 같습니다. '
       : dn(big) + josa(dn(big), '이', '가') + ' 약 ' + ratio.toFixed(1) + '배 많습니다. ';
     t += h1.m === h2.m ? '두 역 모두 ' + h1.m + '월이 가장 붐볐습니다.'
@@ -1118,7 +1144,7 @@
   };
   const lineTotals = (r) => lineNos.filter((l) => regionOf(l) === r).map((l) => {
     const list = stations.filter((s) => s.line === l);
-    return { l, n: list.length, sum: d3.sum(list, (s) => s.sum) };
+    return { l, n: list.length, sum: d3.sum(list, (s) => s.sum), cut: list.some((s) => EXCLUDED[s.code]) };
   }).sort((a, b) => b.sum - a.sum);
   const totals = { capital: lineTotals('capital'), busan: lineTotals('busan') };
   // 수도권 2호선과 부산 노선은 열 배 넘게 차이 나서, 같은 눈금이면 부산 선이 점만 남는다. 지역마다 가장 많은 노선을 기준으로 그린다.
@@ -1178,13 +1204,14 @@
     box.append(ol);
 
     box.append(el('h3', '', '노선별 승하차 인원'),
-      el('p', 'h3-note', '노선에 속한 역의 한 해 인원을 더했습니다. 선 길이는 ' + REGION_NAME[r] + '에서 가장 많은 노선을 기준으로 그렸습니다. 줄을 누르면 그 노선의 역을 봅니다.'));
+      el('p', 'h3-note', '노선에 속한 역의 한 해 인원을 더했습니다. 선 길이는 ' + REGION_NAME[r] + '에서 가장 많은 노선을 기준으로 그렸습니다. 줄을 누르면 그 노선의 역을 봅니다.'
+        + (totals[r].some((t) => t.cut) ? ' ‘일부 달 제외’는 원자료 오류로 뺀 달이 있어 실제보다 적은 합계입니다.' : '')));
     const ul = el('ul', 'rails');
     totals[r].forEach((t, k) => {
       const li = el('li');
       const b = el('button');
       b.type = 'button';
-      b.setAttribute('aria-label', lineName(t.l) + ' ' + t.n + '개 역, ' + ko(t.sum) + ' 명. 이 노선 역 보기');
+      b.setAttribute('aria-label', lineName(t.l) + ' ' + t.n + '개 역, ' + ko(t.sum) + ' 명' + (t.cut ? '(일부 달 제외)' : '') + '. 이 노선 역 보기');
       const chip = el('span', isNum(t.l) ? 'tr fill' : 'tr fill word', lineShort(t.l));
       chip.style.setProperty('--c', LINE_SURFACE[t.l]);
       chip.style.setProperty('--fg', fgOf(t.l));
@@ -1195,7 +1222,9 @@
       bar.style.setProperty('--c0', LINE_COLOR[t.l]);
       bar.style.setProperty('--k', k);
       rail.append(bar);
-      b.append(chip, rail, el('span', 'v', ko(t.sum) + ' 명'));
+      const v = el('span', 'v', ko(t.sum) + '\u00a0명');
+      if (t.cut) v.append(el('small', 'cut', '일부 달 제외'));
+      b.append(chip, rail, v);
       b.addEventListener('click', () => goStation(stations.find((s) => s.line === t.l).code, t.l));
       li.append(b);
       ul.append(li);
