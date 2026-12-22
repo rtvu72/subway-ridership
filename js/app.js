@@ -127,6 +127,10 @@
     if (!saved) setTheme(e.matches ? 'dark' : 'light', false);
   });
   syncThemeBtn();
+  // 인쇄는 어두운 화면에서도 밝은 색으로 한다. 끝나면 보던 화면으로 되돌린다.
+  let beforePrint = null;
+  addEventListener('beforeprint', () => { if (beforePrint === null) beforePrint = root.dataset.theme; root.dataset.theme = 'light'; });
+  addEventListener('afterprint', () => { if (beforePrint !== null) root.dataset.theme = beforePrint; beforePrint = null; });
 
   /* ---------- motion ---------- */
   const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -230,8 +234,12 @@
   const cmpFromHash = () => { const c = hashParts()[1]; return c && byCode.has(c) && c !== codeFromHash() ? c : null; };
   const stState = { line: null, q: '', code: codeFromHash() || stations[0].code, cmp: cmpFromHash() };
   const hashFor = (s) => s.code + (stState.cmp && stState.cmp !== s.code ? '+' + stState.cmp : '');
-  // 뒤로 가기가 역마다 쌓이지 않게 기록은 바꾸기만 한다
-  const syncHash = (s) => { const h = hashFor(s); if (location.hash.slice(1) !== h) history.replaceState(null, '', '#' + h); };
+  // 사람이 다른 역을 고르면(push) 기록을 쌓아, 뒤로 가면 앞에 본 역으로 돌아간다. 견줄 역만 바뀌면 지금 기록을 고친다.
+  const syncHash = (s, push) => {
+    const h = hashFor(s);
+    if (location.hash.slice(1) !== h) history[push ? 'pushState' : 'replaceState'](null, '', '#' + h);
+  };
+  let routing = false; // 주소를 따라 화면을 바꾸는 동안에는 기록을 새로 쌓지 않는다
   stState.region = byCode.get(stState.code).region;
   const cur = () => byCode.get(stState.code);
   const withYeok = (n) => (n.endsWith('역') ? n : n + '역');
@@ -309,17 +317,68 @@
   });
 
   // 찾는 말을 낱말로 나눈다. ‘강남 역’, ‘Jamsil station’처럼 떨어져 붙은 말은 빼고 찾는다
-  const tokens = (text) => {
+  const split = (text) => {
     const all = text.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const main = all.filter((t) => t !== '역' && t !== 'station');
     return main.length ? main : all;
   };
+  // 한글로 바꾸지 않고 두벌식 자판으로 친 말을 한글로 옮긴다 (rkdska → 강남)
+  const KEY = { r: 'ㄱ', R: 'ㄲ', s: 'ㄴ', e: 'ㄷ', E: 'ㄸ', f: 'ㄹ', a: 'ㅁ', q: 'ㅂ', Q: 'ㅃ', t: 'ㅅ', T: 'ㅆ', d: 'ㅇ', w: 'ㅈ', W: 'ㅉ', c: 'ㅊ', z: 'ㅋ', x: 'ㅌ', v: 'ㅍ', g: 'ㅎ',
+    k: 'ㅏ', o: 'ㅐ', i: 'ㅑ', O: 'ㅒ', j: 'ㅓ', p: 'ㅔ', u: 'ㅕ', P: 'ㅖ', h: 'ㅗ', y: 'ㅛ', n: 'ㅜ', b: 'ㅠ', m: 'ㅡ', l: 'ㅣ' };
+  const CHO = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'], JUNG = [...'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'],
+    JONG = ['', ...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'];
+  const JOIN = { ㅗㅏ: 'ㅘ', ㅗㅐ: 'ㅙ', ㅗㅣ: 'ㅚ', ㅜㅓ: 'ㅝ', ㅜㅔ: 'ㅞ', ㅜㅣ: 'ㅟ', ㅡㅣ: 'ㅢ',
+    ㄱㅅ: 'ㄳ', ㄴㅈ: 'ㄵ', ㄴㅎ: 'ㄶ', ㄹㄱ: 'ㄺ', ㄹㅁ: 'ㄻ', ㄹㅂ: 'ㄼ', ㄹㅅ: 'ㄽ', ㄹㅌ: 'ㄾ', ㄹㅍ: 'ㄿ', ㄹㅎ: 'ㅀ', ㅂㅅ: 'ㅄ' };
+  const fromKeys = (text) => {
+    const j = [...text].map((c) => KEY[c] || KEY[c.toLowerCase()] || c);
+    const vowel = (c) => JUNG.includes(c);
+    let out = '';
+    for (let i = 0; i < j.length;) {
+      if (!CHO.includes(j[i]) || !vowel(j[i + 1])) { out += j[i++]; continue; }
+      const cho = j[i++];
+      let v = j[i++], end = '';
+      if (JOIN[v + j[i]]) v = JOIN[v + j[i++]];
+      // 다음 글자가 모음으로 이어지면 그 자음은 다음 글자의 첫소리다
+      if (JONG.includes(j[i]) && !vowel(j[i + 1])) {
+        end = j[i++];
+        if (JOIN[end + j[i]] && !vowel(j[i + 1])) end = JOIN[end + j[i++]];
+      }
+      out += String.fromCharCode(0xac00 + (CHO.indexOf(cho) * 21 + JUNG.indexOf(v)) * 28 + JONG.indexOf(end));
+    }
+    return out;
+  };
+  const tokens = (text) => {
+    const toks = split(text);
+    if (!/[a-z]/i.test(text) || listed.some((s) => hits(s, toks))) return toks;
+    // 대문자로 쳤을 때(Caps Lock)는 소문자로 바꿔 한 번 더 본다
+    return [text, text.toLowerCase()].map((t) => split(fromKeys(t))).find((ko) => listed.some((s) => hits(s, ko))) || toks;
+  };
+  // 이름이 바뀐 역: [찾는 이름, 이 사이트의 이름, 안내]
+  const RENAMED = [
+    ['당고개', '불암산', '당고개역은 지금 불암산역입니다.'],
+    ['능길', '신길온천', '능길역은 이 자료에 옛 이름인 신길온천역으로 있습니다.'],
+    ['동부산대학', '윗반송', '동부산대학역은 지금 윗반송역입니다.']
+  ];
+  const otherName = (s) => RENAMED.filter((r) => r[1] === s.label).map((r) => r[0]).join(' ');
+  const bare = (t) => (t.length > 2 ? t.replace(/역$/, '') : t);
+  const renamedNote = (text) => {
+    const r = RENAMED.find((x) => tokens(text).some((t) => bare(t).length > 1 && x[0].startsWith(bare(t))));
+    return r ? r[2] : '';
+  };
+  // 자료가 없어 넣지 못한 역 (아래 ‘자료 출처’에 적은 것과 같다)
+  const NO_DATA = ['전대·에버랜드', '탑석', 'GTX-A', '가야대', '장신대', '연지공원', '박물관', '수로왕릉', '봉황', '부원'];
+  const notFound = (text, example) => {
+    const w = tokens(text).map(bare);
+    const n = NO_DATA.find((x) => w.some((t) => t.length > 1 && x.toLowerCase().split('·').some((y) => y.startsWith(t))));
+    if (n) return (n === 'GTX-A' ? n + '는' : withYeok(n) + '은') + ' 자료가 없어 이 사이트에 없습니다. 자세한 내용은 아래 ‘자료 출처’에 있습니다.';
+    return '‘' + text + '’에 맞는 역이 없습니다. 이름을 다시 확인해 보세요. ' + example;
+  };
   const enName = (s) => ((window.STATION_EN || {})[s.code] || '').toLowerCase();
   // 역 이름·노선·영어 이름으로 찾는다. ‘강남역’처럼 끝에 ‘역’을 붙이면 이름이 그 말로 끝나는 역을 찾는다
   const hits = (s, toks) => {
-    const text = (s.name + ' ' + lineName(s.line)).toLowerCase() + ' ' + enName(s);
+    const text = (s.name + ' ' + lineName(s.line)).toLowerCase() + ' ' + enName(s) + ' ' + otherName(s);
     return toks.every((t) => text.includes(t)
-      || (t.endsWith('역') && s.label.toLowerCase().split(/[()·]/).some((n) => n && (n + '역').endsWith(t))));
+      || (t.endsWith('역') && s.label.toLowerCase().split(/[()·]/).some((n) => n && (n + '역').endsWith(t)) || (otherName(s) && otherName(s) + '역' === t)));
   };
   // 이름이 똑같으면 0, 그 말로 시작하면 1, 나머지 2. "미아(서울사이버대학)"처럼 붙은 부제는 빼고 비교한다
   const nameRank = (s, words) => {
@@ -357,6 +416,9 @@
     }
     renderStations(true);
   });
+
+  // 자료를 불러오는 동안 미리 친 말도 찾는다
+  stState.q = q.value.trim();
 
   function choose(code) { stState.code = code; renderStations(true); }
 
@@ -454,9 +516,11 @@
       ul.append(el('li', 'more wide msg', '‘' + stState.q + '’은(는) ' + REGION_NAME[stState.region] + '에 없습니다. ' + REGION_NAME[away] + '의 역:'));
     }
     if (!list.length) {
-      ul.append(el('li', 'more wide msg', stState.q ? '‘' + stState.q + '’에 맞는 역이 없습니다. 이름을 다시 확인해 보세요. ' + EXAMPLE[stState.region] : '이 호선에는 역 자료가 없습니다.'));
+      ul.append(el('li', 'more wide msg', stState.q ? notFound(stState.q, EXAMPLE[stState.region]) : '이 호선에는 역 자료가 없습니다.'));
       return;
     }
+    const note = stState.q && renamedNote(stState.q);
+    if (note) ul.append(el('li', 'more wide msg', note));
     const LIMIT = window.innerWidth < 680 ? 8 : 16;
     const showing = list.slice(0, LIMIT);
     // 같은 이름이 둘 이상 보이면(서면·서면) 점 색만으로는 구분이 안 되니 호선을 작게 붙인다
@@ -500,7 +564,7 @@
     stState.region = s.region;
     syncRegion();
     if (stState.cmp === s.code) stState.cmp = null;
-    if (user && changed) syncHash(s);
+    if (user && changed) syncHash(s, !routing);
     const sec = $('#stations');
     sec.style.setProperty('--line', LINE_COLOR[s.line]);
     sec.style.setProperty('--line-bg', LINE_SURFACE[s.line]);
@@ -1031,7 +1095,8 @@
     if (!q) return;
     const here = cur();
     const list = searchListed(q).filter((x) => x.code !== here.code);
-    if (!list.length) { cmpRes.append(el('li', 'more', '‘' + q + '’에 맞는 역이 없습니다. 이름을 다시 확인해 보세요.')); return; }
+    if (!list.length) { cmpRes.append(el('li', 'more wide msg', notFound(q, '예: 서면, 잠실'))); return; }
+    if (renamedNote(q)) cmpRes.append(el('li', 'more wide msg', renamedNote(q)));
     const LIMIT = window.innerWidth < 680 ? 8 : 12;
     list.slice(0, LIMIT).forEach((x) => {
       const li = el('li');
@@ -1079,7 +1144,7 @@
     const none = $('#hour-none');
     none.hidden = !!d;
     if (!d) {
-      none.textContent = withYeok(s.label) + '은 시간대별 자료가 없습니다. 어느 역에 있는지는 아래 ‘자료 출처’에 적었습니다.';
+      none.textContent = !window.HOURLY ? '시간대별 자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.' : withYeok(s.label) + '은 시간대별 자료가 없습니다. 어느 역에 있는지는 아래 ‘자료 출처’에 적었습니다.';
       return;
     }
     drawHourly(s);
@@ -1172,6 +1237,8 @@
   const goStation = (code, line) => {
     stState.line = line || null;
     stState.code = code;
+    // 뒤로 왔을 때 보던 자리로 돌아가도록, 떠나기 전에 메인 기록에 자리를 적어 둔다
+    history.replaceState({ y: window.scrollY }, '');
     location.hash = code;
   };
   const lineTotals = (r) => lineNos.filter((l) => regionOf(l) === r).map((l) => {
@@ -1345,9 +1412,10 @@
     if (!hq.value.trim()) return;
     const list = homeMatches();
     if (!list.length) {
-      ul.append(el('li', 'more', '‘' + hq.value.trim() + '’에 맞는 역이 없습니다. 이름을 다시 확인해 보세요. 예: 강남, 서면'));
+      ul.append(el('li', 'more wide msg', notFound(hq.value.trim(), '예: 강남, 서면')));
       return;
     }
+    if (renamedNote(hq.value)) ul.append(el('li', 'more wide msg', renamedNote(hq.value)));
     const LIMIT = window.innerWidth < 680 ? 8 : 12;
     list.slice(0, LIMIT).forEach((s) => {
       const li = el('li');
@@ -1365,6 +1433,8 @@
   }
   let ht = null;
   hq.addEventListener('input', () => { clearTimeout(ht); ht = setTimeout(renderHomeResults, 120); });
+  // 자료를 불러오는 동안 미리 친 말이 있으면 바로 찾아 준다
+  if (hq.value.trim()) renderHomeResults();
   hq.addEventListener('keydown', (ev) => {
     if (ev.key !== 'Enter') return;
     const first = homeMatches()[0];
@@ -1375,7 +1445,13 @@
   // 주소에 역 코드가 있으면 역 화면, 없으면 메인 화면. 뒤로 가기와 주소를 직접 고친 경우에도 따라간다.
   let homeSeen = false;
   // 화면이 바뀌면 키보드 초점을 새 화면 제목으로 옮긴다. 그래야 Tab을 처음부터 다시 누르지 않고, 화면 읽기 프로그램도 바뀐 화면을 읽는다.
-  const arrive = (h) => { window.scrollTo(0, 0); h.focus({ preventScroll: true }); };
+  // y: 뒤로 가기로 돌아온 화면에서 보던 자리. 브라우저가 자리를 되돌리는 때와 겹치지 않게 한 프레임 뒤에 한 번 더 맞춘다.
+  const arrive = (h, y) => {
+    const go = () => window.scrollTo({ top: y || 0, behavior: 'instant' });
+    go();
+    if (y) requestAnimationFrame(go);
+    h.focus({ preventScroll: true });
+  };
   // 휴대폰에서는 역명판이 노선 버튼과 검색 아래에 있어, 메인이나 링크로 들어오면 고른 역이 첫 화면에 보이게 역명판으로 바로 내려간다
   const toSign = () => {
     if (window.innerWidth >= 900) return false;
@@ -1404,16 +1480,19 @@
         }, { threshold: 0.2 });
         document.querySelectorAll('.rails').forEach((u) => io.observe(u));
       }
-      if (was !== 'home' && !first) arrive($('#home-title'));
+      if (was !== 'home' && !first) arrive($('#home-title'), (history.state || {}).y);
       return;
     }
     if (c !== stState.code) { stState.line = null; stState.code = c; }
     stState.cmp = cmpFromHash();
+    routing = true;
     renderStations(!first);
+    routing = false;
     if (first) toSign();
     else if (was !== 'station') { arrive($('#st-title')); toSign(); }
   }
   route(true);
+  delete root.dataset.load; // 자료를 다 읽어 화면을 그렸다. 안내를 걷고 내용을 보여 준다.
   // 본문으로 건너뛰기: 주소의 # 부분이 화면 이동에 쓰이니, 주소는 건드리지 않고 초점만 옮긴다
   const skip = document.querySelector('.skip-link');
   if (skip) skip.addEventListener('click', (e) => {

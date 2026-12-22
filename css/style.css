@@ -711,8 +711,8 @@ button.nb.tap { animation: tapRow .4s ease-out; }
 }
 :root[data-theme="dark"] .sign {
   background: color-mix(in srgb, var(--c) 26%, rgba(255, 255, 255, .04));
-  color: color-mix(in srgb, var(--c) 38%, #fff);
-  --ink-2: color-mix(in srgb, var(--c) 38%, #fff);
+  color: color-mix(in srgb, var(--c) 34%, #fff);
+  --ink-2: color-mix(in srgb, var(--c) 34%, #fff);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 60%, rgba(255, 255, 255, .2)), inset 0 1px 0 var(--g-edge), 0 8px 20px -10px rgba(0, 0, 0, .6);
 }
 .sign::before, .sign::after { content: none; }
@@ -989,4 +989,36 @@ p { text-wrap: pretty; }
   .sign { border: 1px solid CanvasText; }
   .nb::before, .nb::after { forced-color-adjust: none; color: CanvasText; }
   .results i, .home-rank .n i, .rail i, .rail i::after, .badge, .tr, .compare-key .sw, .top-list .b span, .theme-btn .knob { forced-color-adjust: none; }
+}
+
+/* 자료를 읽는 동안과 읽지 못했을 때: 빈 칸 대신 안내를 보여 준다. 제목과 메인 검색칸은 그대로 둔다. */
+.load-msg { display: none; padding-top: 28px; padding-bottom: 40vh; }
+.load-msg p { display: none; margin: 0 0 16px; max-width: 34em; }
+:root[data-load] .load-msg { display: block; }
+:root[data-load="loading"] .on-loading, :root[data-load="slow"] .on-slow, :root[data-load="error"] .on-error { display: block; }
+:root[data-load="loading"] .load-msg button { display: none; }
+/* 금방 끝나면 안내가 번쩍이지 않게 조금 늦게 보인다 */
+:root[data-load="loading"] .load-msg { animation: loadIn .2s .4s both; }
+@keyframes loadIn { from { opacity: 0; } }
+:root[data-load] :is(#home-switch, #home-regions, .home-intro > p, .finder, #stations .block-head > p, #top-title, #top-title ~ *) { display: none; }
+:root[data-load="error"] :is(.home-intro .search, .theme-btn) { display: none; }
+
+/* 인쇄: 밝은 색(app.js가 바꾼다)으로, 누르는 것은 빼고 내용만 */
+@media print {
+  *, *::before, *::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; transition: none !important; animation: none !important; }
+  body { background: #fff; }
+  body::before, .skip-link, .top, .back-home, .finder-controls, .home-intro .search, .results, .region-switch, .compare-bar, .hour-read,
+  .month-table:not([open]), .month-table summary, .foot:not(:has(details[open])), .foot li:not(:has(details[open])) { display: none !important; }
+  /* 메인은 두 지역을 모두 찍는다. 전환 버튼이 없으니 지역 이름을 보여 준다. */
+  .home-regions[data-show] [data-region] { display: block !important; }
+  .home-region h2 .rname { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .block, .block.first { padding-top: 0; }
+  .finder { display: block; }
+  .foot { margin-top: 32px; }
+  /* 휴대폰 폭으로 그린 그래프가 종이 폭만큼 커지지 않게 */
+  .chart svg { width: auto !important; max-width: 100%; height: auto; max-height: 78mm; margin: 0 auto; }
+  .sign, .home-sign, .st-summary, .st-note, .chart, .compare-now, .top-list, .home-rank, .rails, .month-table { box-shadow: none; }
+  .st-summary, .st-note, .chart, .compare-now, .top-list, .home-rank, .rails, .month-table { background: #fff; border: 1px solid var(--rule); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .sign, .home-sign, .chart, .st-summary, .st-note, .compare-now, .top-list li, .home-rank li, .rails li, tr { break-inside: avoid; }
+  h1, h2, h3, .sub-text { break-after: avoid; }
 }

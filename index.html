@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261222d">
+<link rel="stylesheet" href="css/style.css?v=20261222e">
 <script>
   // 저장한 선택이 있으면 그것을, 없으면 시스템 설정을 따른다. 깜빡임을 막으려고 head에서 바로 적용.
   (function () {
@@ -40,6 +40,8 @@
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     // 주소에 역 코드가 있으면 역 화면, 없으면 메인 화면. 깜빡임을 막으려고 여기서 먼저 정한다.
     document.documentElement.dataset.view = location.hash.length > 1 ? 'station' : 'home';
+    // 자료를 읽는 동안 안내를 보여 준다. 다 읽으면 app.js가 지운다.
+    document.documentElement.dataset.load = 'loading';
   })();
 </script>
 <noscript><style>#home, #stations, #theme-btn { display: none; }</style></noscript>
@@ -54,7 +56,7 @@
       <nav aria-label="페이지 안 이동">
         <a href="#sources">자료 출처</a>
       </nav>
-      <button class="theme-btn" id="theme-btn" type="button">
+      <button class="theme-btn" id="theme-btn" type="button" aria-label="어둡게 보기">
         <span class="knob" aria-hidden="true"></span><span class="label">어둡게 보기</span>
       </button>
     </div>
@@ -182,6 +184,12 @@
     <div class="chart" id="top-chart"></div>
     <ol class="top-list" id="top-list"></ol>
   </section>
+  <div class="wrap load-msg" role="status">
+    <p class="on-loading">역 자료를 불러오는 중입니다.</p>
+    <p class="on-slow">연결이 느려 오래 걸리고 있습니다. 조금 더 기다리거나 다시 불러와 주세요.</p>
+    <p class="on-error">역 자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 불러와 주세요.</p>
+    <button type="button" class="compare-open" onclick="location.reload()">다시 불러오기</button>
+  </div>
 </main>
 
 <footer class="foot" id="sources">
@@ -204,6 +212,10 @@
 </footer>
 
 
+<script>
+  // 10초가 지나도 자료가 오지 않으면 다시 불러오는 버튼을 보여 준다
+  setTimeout(function () { var d = document.documentElement.dataset; if (d.load === 'loading') d.load = 'slow'; }, 10000);
+</script>
 <script src="js/d3.min.js"></script>
 <script src="js/data.js?v=20261222b"></script>
 <script src="js/names.js?v=20261222b"></script>
@@ -211,6 +223,10 @@
 <script src="js/transfers.js?v=20261222b"></script>
 <script src="js/shared.js?v=20261222b"></script>
 <script src="js/hourly.js?v=20261222b"></script>
-<script src="js/app.js?v=20261222d"></script>
+<script src="js/app.js?v=20261222e"></script>
+<script>
+  // 여기까지 왔는데 안내가 남아 있으면 파일을 받지 못했거나 그리다 멈춘 것이다
+  if (document.documentElement.dataset.load) document.documentElement.dataset.load = 'error';
+</script>
 </body>
 </html>
